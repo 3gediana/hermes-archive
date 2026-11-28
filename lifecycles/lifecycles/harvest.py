@@ -383,7 +383,24 @@ def _parse_markdown_file(path: str, fname: str, profile: str, run_id: str) -> li
         current_role = None
         current_lines = []
 
-    for line in text.splitlines():
+    in_frontmatter = False
+    for line_no, line in enumerate(text.splitlines(), 1):
+        stripped = line.strip()
+        # 顶部 YAML-ish front matter 和 timestamp/model/completed 是元数据，
+        # 不应该被误算成第一段 human 发言。无结构散文仍会在首个非元数据行
+        # 进入 human fallback。
+        if line_no == 1 and stripped == "---":
+            in_frontmatter = True
+            continue
+        if in_frontmatter:
+            if stripped == "---":
+                in_frontmatter = False
+            continue
+        if current_role is None and (
+            not stripped or re.match(r"^(timestamp|ts|model|completed)\s*[:=]", stripped, re.I)
+        ):
+            continue
+
         match = _MD_ROLE_RE.match(line)
         if match:
             flush()

@@ -459,7 +459,10 @@ def load_contract_file(
     契约文件定义“怎样才算系统还活着”，因此加载后其路径会随 suite 交给
     guard，自动进入保护区。
     """
-    file_path = Path(path).expanduser().resolve(strict=False)
+    file_path = Path(path).expanduser()
+    if not file_path.is_absolute():
+        file_path = Path(root).expanduser() / file_path
+    file_path = file_path.resolve(strict=False)
     try:
         data = json.loads(file_path.read_text(encoding="utf-8"))
     except Exception as exc:  # noqa: BLE001

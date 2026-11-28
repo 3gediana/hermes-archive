@@ -42,7 +42,7 @@
 在本目录运行：
 
 ```powershell
-Set-Location D:\hermes-archive\lifecycles
+Set-Location <lifecycles-根目录>
 python examples/demo.py
 ```
 

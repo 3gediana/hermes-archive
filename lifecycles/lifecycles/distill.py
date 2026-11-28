@@ -462,6 +462,11 @@ def run_distill(root: str, llm: Callable[[str], object] | None = None, *,
     if not isinstance(parsed, dict):
         return {**base, "status": "error", "reason": "no_json",
                 "raw_head": str(raw or "")[:200]}
+    required_keys = ("failure_patterns", "portrait", "demands")
+    if any(not isinstance(parsed.get(key), list) for key in required_keys):
+        return {**base, "status": "error", "reason": "bad_schema",
+                "error": "输出必须包含 failure_patterns/portrait/demands 三个数组键",
+                "raw_head": str(raw or "")[:200]}
 
     records = normalize_distill_output(parsed, batch)
     try:

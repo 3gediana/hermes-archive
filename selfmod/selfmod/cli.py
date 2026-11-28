@@ -45,16 +45,23 @@ def _policy_from_args(args: argparse.Namespace, *, default_allow: bool = False) 
     protected: list[Path] = []
     backup_root = getattr(args, "backup_root", None)
     if backup_root:
-        protected.append(Path(backup_root).expanduser().resolve(strict=False))
+        backup_path = Path(backup_root).expanduser()
+        if not backup_path.is_absolute():
+            backup_path = root / backup_path
+        protected.append(backup_path.resolve(strict=False))
     else:
         protected.append(root / "_selfmod_backups")
     for item in getattr(args, "protect", None) or []:
-        protected.append(Path(item).expanduser().resolve(strict=False))
+        # 相对 protect 按 root 解释，避免同一命令随 cwd 漂移出另一套边界。
+        protected.append(Path(item).expanduser())
 
     rules: list[BoundaryRule] = []
     rules_file = getattr(args, "rules", None)
     if rules_file:
-        rules_path = Path(rules_file).expanduser().resolve(strict=False)
+        rules_path = Path(rules_file).expanduser()
+        if not rules_path.is_absolute():
+            rules_path = root / rules_path
+        rules_path = rules_path.resolve(strict=False)
         protected.append(rules_path)
         rules.extend(_read_rules_file(rules_path))
     for pattern in getattr(args, "deny", None) or []:
@@ -65,7 +72,8 @@ def _policy_from_args(args: argparse.Namespace, *, default_allow: bool = False) 
         rules.append(BoundaryRule("allow", "**", "rollback 默认许可；保护区仍然优先"))
     contract_file = getattr(args, "contracts", None)
     if contract_file:
-        protected.append(Path(contract_file).expanduser().resolve(strict=False))
+        # load_contract_file 也按 root 解释相对路径；这里只负责把它列入保护区。
+        protected.append(Path(contract_file).expanduser())
     return BoundaryPolicy(root, rules, protected_paths=protected)
 
 

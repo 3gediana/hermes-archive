@@ -370,20 +370,24 @@ class BackupManager:
     def prune(self, *, exclude: set[str] | None = None) -> list[str]:
         """保留最新 N 代可淘汰快照，返回被删除的 snapshot_id 列表。
 
-        ``exclude`` 是临时 pin：正在被恢复的一代、刚创建的一代不能因为
-        “保留代数”而在操作半途被自己删掉。pin 不计入 N；下一次无 pin 的
-        快照到来时，老代仍会按正常顺序淘汰。
+        ``exclude`` 是临时 pin：正在被恢复的一代不能因为“保留代数”而在
+        操作半途被自己删掉。pin 会让淘汰顺序停在这里——宁可暂时多保留一代，
+        也绝不为了凑够 N 去删除比 pin 更新的快照（那可能是刚建好的安全副本）。
         """
         exclude = set(exclude or set())
         snapshots = self.list_snapshots()  # id 前缀按时间单调，列表即旧 -> 新
-        deletable = [snap for snap in snapshots if snap.snapshot_id not in exclude]
-        excess = max(0, len(deletable) - self.keep)
+        excess = max(0, len(snapshots) - self.keep)
         if excess <= 0:
             return []
         removed: list[str] = []
-        for snap in deletable[:excess]:
+        for snap in snapshots:
+            if excess <= 0:
+                break
+            if snap.snapshot_id in exclude:
+                break
             shutil.rmtree(snap.path, ignore_errors=True)
             removed.append(snap.snapshot_id)
+            excess -= 1
         return removed
 
     def write_result(self, snapshot_id: str, report: dict[str, Any]) -> None:

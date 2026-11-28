@@ -84,9 +84,13 @@ def _as_list(value: Any) -> list[Any]:
 
 
 def atomic_write_text(path: str | os.PathLike[str], content: str, *, encoding: str = "utf-8") -> None:
-    """同目录临时文件 + replace。宁可写失败，也不要留下半个配置文件。"""
+    """同目录临时文件 + replace。宁可写失败，也不要留下半个配置文件。
+
+    这里刻意不创建缺失父目录：否则“目标文件不存在”的快照无法表达“整条
+    新建目录链也不存在”，契约失败回滚后会留下空目录这种中间态。要建新
+    目录树，调用方应把该目录树列入 targets 并用自定义 apply。
+    """
     target = Path(path)
-    target.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".tmp", dir=str(target.parent))
     try:
         with os.fdopen(fd, "w", encoding=encoding, newline="") as handle:
@@ -102,7 +106,6 @@ def atomic_write_text(path: str | os.PathLike[str], content: str, *, encoding: s
 
 def atomic_write_bytes(path: str | os.PathLike[str], content: bytes) -> None:
     target = Path(path)
-    target.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".tmp", dir=str(target.parent))
     try:
         with os.fdopen(fd, "wb") as handle:
@@ -299,6 +302,9 @@ class SafeModification:
             self.boundary,
             effective_suite.definition_paths,
         )
+        # 契约文件一旦被用于判定“系统是否还活着”，就成为后续所有修改/回滚的
+        # 永久保护区；不能只在这一次调用里临时有效。
+        self.boundary = effective_boundary
         decisions = effective_boundary.validate_many(raw_targets, operation=operation)
         boundary_dicts = [item.to_dict() for item in decisions]
         denied = [item for item in decisions if not item.allowed]
@@ -315,9 +321,14 @@ class SafeModification:
             )
 
         prepared: list[tuple[Path, str]] = []
+        seen_targets: set[str] = set()
         try:
             for raw in raw_targets:
-                prepared.append(self.backup_manager.logical_target(raw))
+                logical, rel = self.backup_manager.logical_target(raw)
+                key = os.path.normcase(os.fspath(logical))
+                if key not in seen_targets:
+                    seen_targets.add(key)
+                    prepared.append((logical, rel))
         except Exception as exc:  # noqa: BLE001
             return ModificationReport(
                 status="rejected",
@@ -514,13 +525,15 @@ class SafeModification:
                 old = str(old_string or "")
                 if not old:
                     raise MutationError("mode=patch 需要非空 old_string")
+                if new_string is None:
+                    raise MutationError("mode=patch 需要 new_string（允许空字符串，但不允许省略）")
                 if not target.is_file():
                     raise MutationError(f"patch 目标不存在或不是文件: {target}")
                 text = target.read_text(encoding=encoding)
                 count = text.count(old)
                 if count != 1:
                     raise MutationError(f"old_string 出现 {count} 次（要求恰好 1 次），未写入")
-                atomic_write_text(target, text.replace(old, str(new_string or ""), 1), encoding=encoding)
+                atomic_write_text(target, text.replace(old, str(new_string), 1), encoding=encoding)
                 return
             remove_path(target)
 

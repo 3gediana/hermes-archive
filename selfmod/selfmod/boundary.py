@@ -243,7 +243,10 @@ class BoundaryPolicy:
 
         ``{"rules": [{"action": "allow", "pattern": "agent/**"}]}``
         """
-        path = Path(rules_file).expanduser().resolve(strict=False)
+        path = Path(rules_file).expanduser()
+        if not path.is_absolute():
+            path = Path(root).expanduser() / path
+        path = path.resolve(strict=False)
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except Exception as exc:  # noqa: BLE001 - 边界加载必须把错误变成可读问题
@@ -319,6 +322,12 @@ class BoundaryPolicy:
             return BoundaryDecision(
                 str(target), operation, False,
                 f"越界：目标不在 root 内（root={self.root}）",
+            )
+        if rel == "":
+            return BoundaryDecision(
+                str(target), operation, False,
+                "禁区：不能把整个 root 当成一个修改目标；请把改动收敛到具体文件/子目录",
+                rel,
             )
 
         match_rel = rel if self.case_sensitive else rel.casefold()
