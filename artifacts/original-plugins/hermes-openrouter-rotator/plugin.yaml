@@ -1,0 +1,26 @@
+name: hermes-openrouter-rotator
+manifest_version: 2
+api_version: 1
+version: 1.0.0
+description: "Gateway lifecycle supervisor for the local model-resource-pool. Keeps the legacy OpenRouter key rotation compatible while allowing registered OpenAI-compatible and Anthropic providers."
+author: sans
+kind: standalone
+platforms:
+  - windows
+  - linux
+  - macos
+optional_env:
+  - HERMES_OR_ROTATOR_ROOT
+  - HERMES_OR_ROTATOR_PYTHON
+  - HERMES_OR_ROTATOR_HOST
+  - HERMES_OR_ROTATOR_PORT
+  - HERMES_OR_ROTATOR_STARTUP_TIMEOUT
+provides_tools: []
+provides_hooks: []
+tags:
+  - gateway
+  - lifecycle
+  - model-pool
+  - openrouter
+  - provider-registry
+  - proxy

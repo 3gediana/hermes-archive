@@ -1,0 +1,158 @@
+===== pack-compiler (165 lines total)
+import fs from "node:fs";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { discoverAgentProfiles } from "../dist/agent-profiles.js";
+import { embeddingConfigFromMemorySearch } from "../dist/embedding.js";
+import { FederatedGraphStore } from "../dist/graph.js";
+import { runBackendAgent } from "./backend-runner-hermes.mjs";
+import { toolsForAgent } from "../dist/index.js";
+import { enabledFrontendAgents, readRuntime } from "./session-source.mjs";
+import { residentRoot, runtimeConfigPath } from "./runtime-paths.mjs";
+
+const options = new Map();
+for (let index = 0; index < process.argv.length; index += 1) if (process.argv[index].startsWith("--")) options.set(process.argv[index].slice(2), process.argv[index + 1]);
+const configPath = options.get("config") ?? process.env.INTEGRATION_RESIDENT_CONFIG ?? runtimeConfigPath;
+const runtime = readRuntime(configPath);
+const plugin = runtime.plugins?.entries?.["resident-profiles"]?.config ?? {};
+const stateRoot = options.get("state-root") ?? process.env.STATE_ROOT ?? plugin.stateRoot ?? residentRoot;
+const dryRun = options.has("dry-run");
+const store = new FederatedGraphStore({ stateRoot, legacyStateRoots: plugin.legacyStateRoots ?? [], projectAccess: plugin.projectAccess, embedding: embeddingConfigFromMemorySearch(runtime.agents?.defaults?.memorySearch), agentProfiles: discoverAgentProfiles(runtime.agents?.list) });
+const packetDir = path.join(stateRoot, "pack-compiler-packets");
+fs.mkdirSync(packetDir, { recursive: true });
+const results = [];
+
+// Read-only handle for the current Pack row (node:sqlite; same DB the store
+// writes). Needed to give the compiler the CURRENT Pack for targeted revision
+// and to diff graph changes since the last compile.
+function readCurrentPack(agentId) {
+  const db = new DatabaseSync(path.join(stateRoot, "graph", "federated-graph.sqlite"), { readOnly: true });
+  try {
+    return db.prepare("SELECT * FROM graph_context_packs WHERE agent_id=? AND mode='default' AND scope_key='default' AND state='current' ORDER BY version DESC LIMIT 1").get(agentId) ?? null;
+  } finally {
+    db.close();
+  }
+}
+
+// Backend weaver/validator assessment of the CURRENT Pack's entries
+// (graph_review_pack -> graph_meta "pack_review:<agent>:<mode>:<scope>").
+// Read here and injected so the compile is driven by the backend's
+// discrimination of keep/update/remove, not a blind rewrite.
+function readPackReview(agentId) {
+  const db = new DatabaseSync(path.join(stateRoot, "graph", "federated-graph.sqlite"), { readOnly: true });
+  try {
+    const row = db.prepare("SELECT value FROM graph_meta WHERE key=?").get(`pack_review:${agentId}:default:default`);
+    if (!row) return null;
+    try { return JSON.parse(row.value); } catch { return null; }
+  } finally {
+    db.close();
+  }
+}
+
+// Mark which compiled-source nodes are NEW or CHANGED relative to the current
+// Pack: not previously cited = new; cited but updated after the Pack was
+// published = changed. The compiler must see these markers so it revises the
+// existing Pack instead of silently rewriting (or dropping) it.
+function diffSourceAgainstPack(nodes, currentRow) {
+  if (!currentRow) {
+    return { added: nodes, changed: [], previousPack: null };
+  }
+  let previousIds;
+  try { previousIds = new Set(JSON.parse(currentRow.source_node_ids ?? "[]")); } catch { previousIds = new Set(); }
+===== session-source (506 lines total)
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { activeAgentProfiles, discoverAgentProfiles } from "../dist/agent-profiles.js";
+import { agentHomeFor, runtimeConfigPath } from "./runtime-paths.mjs";
+
+export const SESSION_PACKET_SCHEMA = "session-weaver-work-packet/v1";
+const SESSION_FILE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jsonl$/i;
+const EVALUATION_SESSION = /(?:^|[:._-])(?:acceptance|behavior[-_]?eval|eval|test|benchmark|fixture)(?:$|[:._-])/i;
+const AUTOMATION_SESSION_TITLE = /(?:extract reusable|process frontend session|process session as session weaver|process session timeline|summarize reusable|summarize session timeline|session weaver|pack compiler|context pack|revise existing context pack|revise context pack|network maintainer|resident network|maintain knowledge graph|maintain post-admission|maintain social_|居民网络|夜间自主探索|夜间探索|能力自审|能力自测|自审能力|补 skill|补缺口|蒸馏网络|蒸馏准则|蒸馏并体检|用户近况蒸馏器|用户近况蒸馏|周度顾问|nightly builder|后台建造者|reply with exactly|reply exactly ok|exact ok reply)/i;
+const AUTOMATION_SESSION_KEY = /(?:session-weaver|pack-compiler|network-weaver|network[_-]validator|maxim-curator|capability-audit|nightly-resident|nightly-builder|explore-(?:main|social|docs|operator))/i;
+const CORRECTION_SIGNAL = /(?:\b(?:no|not that|wrong|instead|do not|don't|should not|actually|correction)\b|\u4e0d\u5bf9|\u4e0d\u662f|\u4e0d\u5e94\u8be5|\u4e0d\u8981|\u522b\u518d|\u9519\u8bef|\u6539\u6210|\u91cd\u65b0|\u7ea0\u6b63|\u6211\u8bf4\u7684\u662f|\u4f60.*(?:\u9519|\u6ca1\u61c2))/i;
+// 2026-10-12 builder 修复（洞察 node-04ad6951 第二失真「isError 无源加工」）。
+// 旧逻辑用 ERROR_SIGNAL 正则去匹配 eventText()——而 eventText() 会把 toolCall 的
+// arguments 整段 JSON 序列化后拼进文本，于是「一次把 job 参数写进工具调用」这种
+// 完全正常的中文/英文词（无效/失败/拒绝/未找到/exception…）就让整个事件被打上
+// isError=true。实测：非源自带 error 的 234 个事件里 78 个（33.3%）被误判，
+// weaver 把 ok:true/success:true 的正常负载判成失败并展开人工核对。
+// 修法：isError 只透传源侧的显式错误信号（record.isError / message.isError /
+// message.stopReason === "error" / toolResult 块自带 isError），不再做关键词推断。
+// 关键词只降级为「疑似」提示（见下方 errorSignalHint），供人复核，不改变事件判定。
+const ERROR_SIGNAL = /(?:\b(?:error|failed|failure|exception|timeout|invalid|denied|rejected|not found)\b|\u9519\u8bef|\u5931\u8d25|\u5f02\u5e38|\u8d85\u65f6|\u65e0\u6548|\u62d2\u7edd|\u672a\u627e\u5230)/i;
+const SECRET_KEY = /(?:password|passwd|secret|token|cookie|authorization|api[_-]?key|access[_-]?key|client[_-]?secret|session[_-]?(?:key|token)|credential|private[_-]?key)/i;
+const INLINE_SECRETS = [
+  { kind: "bearer-token", pattern: /(Bearer\s+)([A-Za-z0-9._~+\/-]{12,})/gi },
+  { kind: "api-key", pattern: /\b((?:sk|tvly|ntn)_[A-Za-z0-9_-]{12,})\b/gi },
+  { kind: "api-key", pattern: /\b((?:sk|tvly|ntn)-[A-Za-z0-9_-]{12,})\b/gi },
+  { kind: "credential-assignment", pattern: /\b((?:api[_-]?key|token|password|cookie|authorization)\s*[:=]\s*["']?)([^\s"',;}]{8,})/gi },
+];
+
+function sha256(value) {
+  return createHash("sha256").update(value).digest("hex");
+}
+
+function cleanText(value, maximum = 16_000) {
+  return typeof value === "string" ? value.replace(/\u0000/g, "").slice(0, maximum) : "";
+}
+
+function redaction(kind, value, sourcePath, redactions) {
+  const length = typeof value === "string" ? value.length : JSON.stringify(value ?? null).length;
+  redactions.push({ kind, sourcePath, present: true, length });
+  return `[REDACTED:${kind}; present=true; length=${length}]`;
+}
+
+function redactString(value, sourcePath, redactions) {
+  let result = cleanText(value);
+  for (const { kind, pattern } of INLINE_SECRETS) {
+    result = result.replace(pattern, (...args) => {
+      const match = args[0];
+      const firstCapture = args[1];
+      const secret = args[2] ?? args[1] ?? match;
+      redactions.push({ kind, sourcePath, present: true, length: String(secret).length });
+      return kind === "bearer-token" || kind === "credential-assignment"
+        ? `${firstCapture}[REDACTED:${kind}; present=true; length=${String(secret).length}]`
+        : `[REDACTED:${kind}; present=true; length=${String(secret).length}]`;
+===== cycle-guard (84 lines total)
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { readRuntime } from "./session-source.mjs";
+import { residentRoot, runtimeConfigPath } from "./runtime-paths.mjs";
+
+const node = process.execPath;
+const cwd = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const forwarded = process.argv.slice(2);
+const options = new Map();
+for (let index = 0; index < forwarded.length; index += 1) {
+  if (forwarded[index].startsWith("--")) options.set(forwarded[index].slice(2), forwarded[index + 1]);
+}
+const configPath = options.get("config") ?? process.env.INTEGRATION_RESIDENT_CONFIG ?? runtimeConfigPath;
+const runtime = readRuntime(configPath);
+const activation = runtime.plugins?.entries?.["resident-profiles"]?.config?.sessionWeaver ?? {};
+if (activation.enabled !== true || typeof activation.activatedAt !== "string" || Number.isNaN(Date.parse(activation.activatedAt))) {
+  process.stdout.write(`${JSON.stringify({ status: "paused", cycle: "nightly-resident-cycle", reason: "production_activation_missing", configPath })}\n`);
+  process.exit(0);
+}
+const stateRootArgIndex = forwarded.indexOf("--state-root");
+const stateRoot = (stateRootArgIndex >= 0 ? forwarded[stateRootArgIndex + 1] : undefined)
+  || process.env.STATE_ROOT
+  || runtime.plugins?.entries?.["resident-profiles"]?.config?.stateRoot
+  || residentRoot;
+const runtimeIdentity = { framework: "hermes", runner: "hermes-oneshot", stateRoot, runtimeConfig: configPath };
+const nonFailureStatuses = new Set(["ok", "current", "skipped", "dry-run", "prepared", "disabled", "paused"]);
+const optionalRoles = new Set(["capability-audit"]);
+
+function parseOutput(output) {
+  const lines = String(output ?? "").trim().split(/\r?\n/).filter(Boolean);
+  if (!lines.length) return undefined;
+  try { return JSON.parse(lines.at(-1)); } catch { return { raw: lines.at(-1).slice(0, 10_000) }; }
+}
+
+function runStep(role, script, args = forwarded) {
+  const result = spawnSync(node, [script, ...args], {
+    cwd,
+    env: { ...process.env, STATE_ROOT: stateRoot },

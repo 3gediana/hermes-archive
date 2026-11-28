@@ -1,0 +1,46 @@
+{
+  "id": "resident-profiles",
+  "name": "Resident Domain Profiles",
+  "description": "Local federated cognitive graph, bounded domain tools, asynchronous curator roles, and versioned agent context packs.",
+  "version": "0.1.0",
+  "activation": { "onStartup": true },
+  "contracts": {
+    "tools": [
+      "social_wechat", "social_qq", "social_telegram", "social_media",
+      "operator_computer", "operator_android_node",
+      "docs_read", "docs_fill_template", "docs_inspect_template", "main_public_discussion_search",
+      "graph_query", "graph_tool_guidance", "graph_admin_query", "graph_status", "graph_embedding_status", "graph_quality_metrics", "graph_embedding_index", "graph_inspect_node", "graph_submit_feedback",
+      "curator_runtime_events", "graph_retain_evidence", "historical_gap_packet", "graph_submit_shared_proposal", "graph_submit_proposal", "graph_submit_relation_proposal", "graph_proposal_review_check", "historical_gap_proposal_packet", "graph_review_proposal",
+      "graph_write_session_knowledge", "graph_write_session_relation", "graph_maintenance_packet", "graph_maintain", "graph_record_extraction_policy", "graph_list_open_feedback", "graph_resolve_feedback",
+      "context_compiler_check", "context_compiler_source", "context_compiler_publish", "graph_hygiene", "bridge_submit_record", "company_submit_pattern"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "stateRoot": { "type": "string", "default": "<DATA_ROOT>" },
+      "legacyStateRoots": { "type": "array", "items": { "type": "string" }, "default": [] },
+      "projectAccess": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" } }, "default": {} },
+      "python": { "type": "string", "default": "<DATA_ROOT>" },
+      "executables": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "computer": { "type": "string" },
+          "webbridge": { "type": "string" }
+        },
+        "default": {}
+      },
+      "sessionWeaver": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "enabled": { "type": "boolean", "default": false },
+          "activatedAt": { "type": "string", "default": "" }
+        },
+        "default": { "enabled": false, "activatedAt": "" }
+      }
+    }
+  }
+}

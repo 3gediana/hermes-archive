@@ -1,0 +1,12 @@
+name: world-sense
+version: 1.0.0
+description: "World sensing — lets an agent actively reach OUTSIDE its trained knowledge boundary (hot topics, memes, niche domains, things users reference that it doesn't know) and persist what it learns as world_knowledge. This is how an agent grows its world understanding on its own: when it meets something outside its knowledge, it senses it, learns it, and remembers it — so next turn it already knows."
+author: migration-poc
+kind: standalone
+provides_tools:
+  - world_sense
+  - world_sense_status
+
+contract:
+  toolsets:
+    world-sense: all-profiles

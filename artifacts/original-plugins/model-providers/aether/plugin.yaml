@@ -1,0 +1,5 @@
+name: aether-provider
+kind: model-provider
+version: 1.0.0
+description: Aether OpenAI-compatible model relay
+author: Local configuration

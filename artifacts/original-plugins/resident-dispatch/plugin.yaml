@@ -1,0 +1,15 @@
+name: resident-dispatch
+version: 1.0.0
+kind: standalone
+description: >
+  Cross-profile dispatch from Main/Steward to a named Resident profile via
+  Hermes oneshot. Supports native background completion delivery and stable
+  Resident conversation threads: follow_up resumes the same named Hermes
+  session instead of creating a new Agent. Background runs have no fixed
+  wall-clock timeout; synchronous runs remain bounded.
+provides_tools:
+  - resident_dispatch
+
+contract:
+  toolsets:
+    delegation: all-profiles

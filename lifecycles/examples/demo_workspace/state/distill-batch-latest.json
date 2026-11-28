@@ -1,0 +1,99 @@
+{
+ "batch_id": "2730709c358ed71b3d83",
+ "created_at": "2026-11-28T14:45:19Z",
+ "dropped_by_bound": 0,
+ "fact_count": 5,
+ "fact_ids": [
+  "6177d8abc1315c7b12ff",
+  "5fc1ded94f7699706908",
+  "e7144bf2f244366e1362",
+  "fdf41d0cfa2ec8f27691",
+  "2915d7f7962b5b71921e"
+ ],
+ "facts": [
+  {
+   "completed": false,
+   "failures": [
+    {
+     "snippet": "{\"status\": \"error\", \"exit_code\": 1, \"error\": \"timeout while waiting for search backend\"}",
+     "tool": "search_web"
+    }
+   ],
+   "file": "legacy-run-20260801-010000-104-old000.jsonl",
+   "model": "demo-old-model",
+   "profile": "legacy",
+   "tool_counts": {
+    "search_web": 1
+   },
+   "ts": "2026-08-20T14:45:19Z"
+  },
+  {
+   "completed": true,
+   "failures": [],
+   "file": "operator-run-20261120-230000-102-d4e5f6.jsonl",
+   "model": "demo-small-model",
+   "profile": "operator",
+   "tool_counts": {
+    "write_file": 1
+   },
+   "ts": "2026-11-28T13:45:19Z"
+  },
+  {
+   "completed": false,
+   "failures": [
+    {
+     "snippet": "{\"status\": \"error\", \"exit_code\": 1, \"error\": \"timeout while waiting for search backend\"}",
+     "tool": "search_web"
+    }
+   ],
+   "file": "research-notes-run-20261121-000000-103-z9y8x7.md",
+   "model": "demo-small-model",
+   "profile": "research-notes",
+   "tool_counts": {
+    "search_web": 1
+   },
+   "ts": "2026-11-28T14:15:19Z"
+  },
+  {
+   "completed": false,
+   "failures": [
+    {
+     "snippet": "{\"status\": \"error\", \"exit_code\": 1, \"error\": \"timeout while waiting for search backend\"}",
+     "tool": "search_web"
+    }
+   ],
+   "file": "research-run-20261120-210000-101-a1b2c3.jsonl",
+   "model": "demo-small-model",
+   "profile": "research",
+   "tool_counts": {
+    "read_file": 1,
+    "search_web": 1
+   },
+   "ts": "2026-11-28T09:45:19Z"
+  },
+  {
+   "completed": false,
+   "failures": [
+    {
+     "snippet": "{\"status\": \"error\", \"exit_code\": 1, \"error\": \"timeout while waiting for search backend\"}",
+     "tool": "search_web"
+    }
+   ],
+   "file": "research-run-20261120-210000-101-a1b2c3.jsonl",
+   "model": "demo-small-model",
+   "profile": "research",
+   "tool_counts": {
+    "read_file": 1,
+    "search_web": 1
+   },
+   "ts": "2026-11-28T12:45:19Z"
+  }
+ ],
+ "index_path": "D:\\hermes-archive\\lifecycles\\examples\\demo_workspace\\state\\trajectory-index.jsonl",
+ "max_facts": 60,
+ "prompt": "你是轨迹蒸馏器。下面是后台 agent 最近运行的紧凑事实（JSON 行，每行一次运行）。\n你的唯一任务：从这些事实里提取三类信号，输出严格 JSON（不要 markdown 代码围栏，不要任何解释文字）。\n\n提取规则：\n1) failure_patterns 失败模式：只在【同一个问题在 2 次以上运行重复出现】时登记。每条必须带\n   evidence（出现该问题的 file 字段值列表）。pattern 用一句正常话描述现象，\n   不许自造复合词，不许写“值得注意的是”这类套话。\n2) portrait 画像：每个 profile 一条行为倾向观察——它反复用什么工具、在什么环节反复失败、\n   它最近的实际关注方向。只写事实倾向，不写好坏评价，不臆测用户兴趣。\n3) demands 需求：这次轨迹暴露的、现有工具/技能解决不了的能力缺口。每条一句话说清需要什么。\n   注意：你只登记缺口信号，不设计工具，不写代码，不建议具体实现——是否建造由调用方另行评估。\n   读失败样本时先看 snippet 最后一行/最后一个 File 帧：执行器包装帧不是崩溃点；\n   真实错误通常在它之后（SyntaxError/AttributeError/timeout 等）。\n\n硬规则：没有证据的推断一条都不许写；证据不足就删掉该条；输出 JSON 的三个键必须存在\n（可以是空数组）。\n\n输出格式：\n{\"failure_patterns\":[{\"pattern\":\"...\",\"evidence\":\"file1,file2\",\"profiles\":[\"main\"]}],\n \"portrait\":[{\"profile\":\"main\",\"observation\":\"...\"}],\n \"demands\":[{\"profile\":\"main\",\"need\":\"...\",\"context\":\"lifecycles\"}]}\n\n待蒸馏事实：\n[\n {\n  \"file\": \"legacy-run-20260801-010000-104-old000.jsonl\",\n  \"profile\": \"legacy\",\n  \"ts\": \"2026-08-20T14:45:19Z\",\n  \"model\": \"demo-old-model\",\n  \"completed\": false,\n  \"tool_counts\": {\n   \"search_web\": 1\n  },\n  \"failures\": [\n   {\n    \"snippet\": \"{\\\"status\\\": \\\"error\\\", \\\"exit_code\\\": 1, \\\"error\\\": \\\"timeout while waiting for search backend\\\"}\",\n    \"tool\": \"search_web\"\n   }\n  ]\n },\n {\n  \"file\": \"operator-run-20261120-230000-102-d4e5f6.jsonl\",\n  \"profile\": \"operator\",\n  \"ts\": \"2026-11-28T13:45:19Z\",\n  \"model\": \"demo-small-model\",\n  \"completed\": true,\n  \"tool_counts\": {\n   \"write_file\": 1\n  },\n  \"failures\": []\n },\n {\n  \"file\": \"research-notes-run-20261121-000000-103-z9y8x7.md\",\n  \"profile\": \"research-notes\",\n  \"ts\": \"2026-11-28T14:15:19Z\",\n  \"model\": \"demo-small-model\",\n  \"completed\": false,\n  \"tool_counts\": {\n   \"search_web\": 1\n  },\n  \"failures\": [\n   {\n    \"snippet\": \"{\\\"status\\\": \\\"error\\\", \\\"exit_code\\\": 1, \\\"error\\\": \\\"timeout while waiting for search backend\\\"}\",\n    \"tool\": \"search_web\"\n   }\n  ]\n },\n {\n  \"file\": \"research-run-20261120-210000-101-a1b2c3.jsonl\",\n  \"profile\": \"research\",\n  \"ts\": \"2026-11-28T09:45:19Z\",\n  \"model\": \"demo-small-model\",\n  \"completed\": false,\n  \"tool_counts\": {\n   \"read_file\": 1,\n   \"search_web\": 1\n  },\n  \"failures\": [\n   {\n    \"snippet\": \"{\\\"status\\\": \\\"error\\\", \\\"exit_code\\\": 1, \\\"error\\\": \\\"timeout while waiting for search backend\\\"}\",\n    \"tool\": \"search_web\"\n   }\n  ]\n },\n {\n  \"file\": \"research-run-20261120-210000-101-a1b2c3.jsonl\",\n  \"profile\": \"research\",\n  \"ts\": \"2026-11-28T12:45:19Z\",\n  \"model\": \"demo-small-model\",\n  \"completed\": false,\n  \"tool_counts\": {\n   \"read_file\": 1,\n   \"search_web\": 1\n  },\n  \"failures\": [\n   {\n    \"snippet\": \"{\\\"status\\\": \\\"error\\\", \\\"exit_code\\\": 1, \\\"error\\\": \\\"timeout while waiting for search backend\\\"}\",\n    \"tool\": \"search_web\"\n   }\n  ]\n }\n]\n",
+ "prompt_chars": 2667,
+ "schema": "lifecycles.distill_batch/v1",
+ "selected_count": 5,
+ "signal_count": 5
+}

@@ -1,0 +1,7 @@
+name: openrouter-rotator-provider
+kind: model-provider
+manifest_version: 2
+api_version: 1
+version: 1.0.0
+description: "OpenAI-compatible provider profile for the local OpenRouter key-rotation proxy. Live models come from the proxy's filtered free-model catalog."
+author: sans

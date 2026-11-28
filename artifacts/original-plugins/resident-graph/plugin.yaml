@@ -1,0 +1,25 @@
+name: resident-graph
+version: 1.2.0
+description: "Resident knowledge graph tools — thin adapters over the existing federated graph (federated-graph.sqlite). Read-only graph_query / graph_status / graph_extraction_policies plus the user-feedback queue, semantic-index maintenance, policy consolidation and backend write surface via standalone node:sqlite helpers; per-turn current-Pack injection through the pre_llm_call hook."
+author: migration-poc
+kind: standalone
+provides_tools:
+  - graph_query
+  - graph_status
+  - graph_embedding_status
+  - graph_embedding_index
+  - graph_extraction_policies
+  - graph_consolidate_policies
+  - graph_submit_feedback
+  - graph_list_open_feedback
+  - graph_resolve_feedback
+  - graph_record_extraction_policy
+  - graph_review_pack
+  - context_compiler_publish
+  - graph_write_knowledge
+  - graph_write_relation
+
+# 契约段：见 <hermes仓库>/plugins/system-integration/plugin.yaml 注释。
+contract:
+  toolsets:
+    graph: all-profiles

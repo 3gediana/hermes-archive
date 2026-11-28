@@ -1,0 +1,2978 @@
+{
+ "plugins": {
+  "cache-fingerprint": {
+   "files": {
+    "cache-fingerprint/__init__.py": {
+     "lines": 78,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "cache-fingerprint/plugin.yaml": {
+     "lines": 6,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    }
+   },
+   "file_count": 2,
+   "total_lines": 84,
+   "counts": {
+    "tg": 0,
+    "secret": 0,
+    "bearer": 0,
+    "email": 0,
+    "phone": 0,
+    "ip": 0,
+    "winpath": 1,
+    "userhome": 0,
+    "domain": 0
+   }
+  },
+  "failed-turn-locale": {
+   "files": {
+    "failed-turn-locale/__init__.py": {
+     "lines": 169,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "failed-turn-locale/plugin.yaml": {
+     "lines": 14,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    }
+   },
+   "file_count": 2,
+   "total_lines": 183,
+   "counts": {
+    "tg": 0,
+    "secret": 0,
+    "bearer": 0,
+    "email": 0,
+    "phone": 0,
+    "ip": 0,
+    "winpath": 1,
+    "userhome": 0,
+    "domain": 0
+   }
+  },
+  "hermes-companion-hall": {
+   "files": {
+    "hermes-companion-hall/__init__.py": {
+     "lines": 120,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "hermes-companion-hall/plugin.yaml": {
+     "lines": 26,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    }
+   },
+   "file_count": 2,
+   "total_lines": 146,
+   "counts": {
+    "tg": 0,
+    "secret": 0,
+    "bearer": 0,
+    "email": 0,
+    "phone": 0,
+    "ip": 0,
+    "winpath": 0,
+    "userhome": 0,
+    "domain": 0
+   }
+  },
+  "hermes-openrouter-rotator": {
+   "files": {
+    "hermes-openrouter-rotator/__init__.py": {
+     "lines": 541,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "hermes-openrouter-rotator/__init__.py.bak-before-lifecycle-restore-20261115-1618": {
+     "lines": 584,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "hermes-openrouter-rotator/__init__.py.bak-before-probe-read-limit-20261029-002532": {
+     "lines": 533,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "hermes-openrouter-rotator/__init__.py.bak-before-standalone-20261109-114546": {
+     "lines": 537,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "hermes-openrouter-rotator/plugin.yaml": {
+     "lines": 26,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    }
+   },
+   "file_count": 5,
+   "total_lines": 2221,
+   "counts": {
+    "tg": 0,
+    "secret": 0,
+    "bearer": 0,
+    "email": 0,
+    "phone": 0,
+    "ip": 0,
+    "winpath": 0,
+    "userhome": 0,
+    "domain": 0
+   }
+  },
+  "hermes-telegram-stack": {
+   "files": {
+    "hermes-telegram-stack/__init__.py": {
+     "lines": 466,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 2,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "hermes-telegram-stack/plugin.yaml": {
+     "lines": 22,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    }
+   },
+   "file_count": 2,
+   "total_lines": 488,
+   "counts": {
+    "tg": 0,
+    "secret": 0,
+    "bearer": 0,
+    "email": 0,
+    "phone": 0,
+    "ip": 0,
+    "winpath": 2,
+    "userhome": 0,
+    "domain": 0
+   }
+  },
+  "homeassistant": {
+   "files": {
+    "homeassistant/.gitignore": {
+     "lines": 5,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "homeassistant/.hermes-catalog.json": {
+     "lines": 7,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "homeassistant/LICENSE": {
+     "lines": 21,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "homeassistant/README.md": {
+     "lines": 141,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 1,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "homeassistant/__init__.py": {
+     "lines": 117,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "homeassistant/adapter.py": {
+     "lines": 381,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "homeassistant/plugin.yaml": {
+     "lines": 36,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "homeassistant/pyproject.toml": {
+     "lines": 14,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "homeassistant/pytest.ini": {
+     "lines": 4,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "homeassistant/tools.py": {
+     "lines": 376,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "homeassistant/tests/conftest.py": {
+     "lines": 67,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "homeassistant/tests/test_homeassistant_adapter.py": {
+     "lines": 428,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 6,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "homeassistant/tests/test_homeassistant_standalone_send.py": {
+     "lines": 83,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "homeassistant/tests/test_homeassistant_tools.py": {
+     "lines": 364,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 1,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "homeassistant/tests/test_plugin_registration.py": {
+     "lines": 186,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 2,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    }
+   },
+   "file_count": 15,
+   "total_lines": 2230,
+   "counts": {
+    "tg": 0,
+    "secret": 0,
+    "bearer": 1,
+    "email": 0,
+    "phone": 0,
+    "ip": 9,
+    "winpath": 0,
+    "userhome": 0,
+    "domain": 0
+   }
+  },
+  "joplin-server": {
+   "files": {
+    "joplin-server/__init__.py": {
+     "lines": 289,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 1
+     }
+    },
+    "joplin-server/plugin.yaml": {
+     "lines": 8,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    }
+   },
+   "file_count": 2,
+   "total_lines": 297,
+   "counts": {
+    "tg": 0,
+    "secret": 0,
+    "bearer": 0,
+    "email": 0,
+    "phone": 0,
+    "ip": 0,
+    "winpath": 1,
+    "userhome": 0,
+    "domain": 1
+   }
+  },
+  "model-providers": {
+   "files": {
+    "model-providers/aether/__init__.py": {
+     "lines": 35,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "model-providers/aether/plugin.yaml": {
+     "lines": 5,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "model-providers/openrouter-rotator/__init__.py": {
+     "lines": 82,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "model-providers/openrouter-rotator/plugin.yaml": {
+     "lines": 7,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    }
+   },
+   "file_count": 4,
+   "total_lines": 129,
+   "counts": {
+    "tg": 0,
+    "secret": 0,
+    "bearer": 0,
+    "email": 0,
+    "phone": 0,
+    "ip": 0,
+    "winpath": 0,
+    "userhome": 0,
+    "domain": 0
+   }
+  },
+  "paper-web": {
+   "files": {
+    "paper-web/__init__.py": {
+     "lines": 408,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "paper-web/plugin.yaml": {
+     "lines": 23,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    }
+   },
+   "file_count": 2,
+   "total_lines": 431,
+   "counts": {
+    "tg": 0,
+    "secret": 0,
+    "bearer": 0,
+    "email": 0,
+    "phone": 0,
+    "ip": 0,
+    "winpath": 0,
+    "userhome": 0,
+    "domain": 0
+   }
+  },
+  "qq-search": {
+   "files": {
+    "qq-search/__init__.py": {
+     "lines": 214,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 2,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "qq-search/plugin.yaml": {
+     "lines": 11,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    }
+   },
+   "file_count": 2,
+   "total_lines": 225,
+   "counts": {
+    "tg": 0,
+    "secret": 0,
+    "bearer": 0,
+    "email": 0,
+    "phone": 0,
+    "ip": 0,
+    "winpath": 2,
+    "userhome": 0,
+    "domain": 0
+   }
+  },
+  "resident-architect": {
+   "files": {
+    "resident-architect/__init__.py": {
+     "lines": 618,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 5,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-architect/plugin.yaml": {
+     "lines": 15,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-architect/knowledge/components.yaml": {
+     "lines": 204,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 18,
+      "userhome": 0,
+      "domain": 0
+     }
+    }
+   },
+   "file_count": 3,
+   "total_lines": 837,
+   "counts": {
+    "tg": 0,
+    "secret": 0,
+    "bearer": 0,
+    "email": 0,
+    "phone": 0,
+    "ip": 0,
+    "winpath": 23,
+    "userhome": 0,
+    "domain": 0
+   }
+  },
+  "resident-browser-bridge": {
+   "files": {
+    "resident-browser-bridge/__init__.py": {
+     "lines": 1686,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 3,
+      "userhome": 5,
+      "domain": 0
+     }
+    },
+    "resident-browser-bridge/plugin.yaml": {
+     "lines": 36,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 1,
+      "domain": 0
+     }
+    },
+    "resident-browser-bridge/test_plugin_localbridge.py": {
+     "lines": 716,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 3,
+      "userhome": 2,
+      "domain": 0
+     }
+    }
+   },
+   "file_count": 3,
+   "total_lines": 2438,
+   "counts": {
+    "tg": 0,
+    "secret": 0,
+    "bearer": 0,
+    "email": 0,
+    "phone": 0,
+    "ip": 0,
+    "winpath": 6,
+    "userhome": 8,
+    "domain": 0
+   }
+  },
+  "resident-browser.disabled": {
+   "files": {
+    "resident-browser.disabled/__init__.py": {
+     "lines": 499,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 2,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-browser.disabled/plugin.yaml": {
+     "lines": 17,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    }
+   },
+   "file_count": 2,
+   "total_lines": 516,
+   "counts": {
+    "tg": 0,
+    "secret": 0,
+    "bearer": 0,
+    "email": 0,
+    "phone": 0,
+    "ip": 0,
+    "winpath": 2,
+    "userhome": 0,
+    "domain": 0
+   }
+  },
+  "resident-capability": {
+   "files": {
+    "resident-capability/__init__.py": {
+     "lines": 1058,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-capability/__init__.py.bak-builder-20261001": {
+     "lines": 854,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-capability/plugin.yaml": {
+     "lines": 18,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    }
+   },
+   "file_count": 3,
+   "total_lines": 1930,
+   "counts": {
+    "tg": 0,
+    "secret": 0,
+    "bearer": 0,
+    "email": 0,
+    "phone": 0,
+    "ip": 0,
+    "winpath": 2,
+    "userhome": 0,
+    "domain": 0
+   }
+  },
+  "resident-dispatch": {
+   "files": {
+    "resident-dispatch/__init__.py": {
+     "lines": 481,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-dispatch/plugin.yaml": {
+     "lines": 15,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    }
+   },
+   "file_count": 2,
+   "total_lines": 496,
+   "counts": {
+    "tg": 0,
+    "secret": 0,
+    "bearer": 0,
+    "email": 0,
+    "phone": 0,
+    "ip": 0,
+    "winpath": 0,
+    "userhome": 0,
+    "domain": 0
+   }
+  },
+  "resident-docs": {
+   "files": {
+    "resident-docs/__init__.py": {
+     "lines": 263,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 2,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-docs/plugin.yaml": {
+     "lines": 13,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    }
+   },
+   "file_count": 2,
+   "total_lines": 276,
+   "counts": {
+    "tg": 0,
+    "secret": 0,
+    "bearer": 0,
+    "email": 0,
+    "phone": 0,
+    "ip": 0,
+    "winpath": 2,
+    "userhome": 0,
+    "domain": 0
+   }
+  },
+  "resident-graph": {
+   "files": {
+    "resident-graph/__init__.py": {
+     "lines": 1996,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 4,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-graph/__init__.py.bak-20260815-maxim": {
+     "lines": 1416,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 5,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-graph/__init__.py.bak-20260924": {
+     "lines": 1536,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 2,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-graph/graph_query.js": {
+     "lines": 402,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-graph/graph_write.js": {
+     "lines": 1043,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 3,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-graph/plugin.yaml": {
+     "lines": 25,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    }
+   },
+   "file_count": 6,
+   "total_lines": 6418,
+   "counts": {
+    "tg": 0,
+    "secret": 0,
+    "bearer": 0,
+    "email": 0,
+    "phone": 0,
+    "ip": 0,
+    "winpath": 15,
+    "userhome": 0,
+    "domain": 0
+   }
+  },
+  "resident-operator": {
+   "files": {
+    "resident-operator/__init__.py": {
+     "lines": 365,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 4,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-operator/plugin.yaml": {
+     "lines": 8,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    }
+   },
+   "file_count": 2,
+   "total_lines": 373,
+   "counts": {
+    "tg": 0,
+    "secret": 0,
+    "bearer": 0,
+    "email": 0,
+    "phone": 0,
+    "ip": 0,
+    "winpath": 4,
+    "userhome": 0,
+    "domain": 0
+   }
+  },
+  "resident-profiles": {
+   "files": {
+    "resident-profiles/.tavily-state.json": {
+     "lines": 1,
+     "counts": {
+      "tg": 0,
+      "secret": 14,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/R14_experiment.py": {
+     "lines": 195,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/R16_download.py": {
+     "lines": 27,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/R16_ledger_strong_backbone.py": {
+     "lines": 294,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/R17_experiment.py": {
+     "lines": 181,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/README.md": {
+     "lines": 69,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/check_data.bat": {
+     "lines": 6,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 2,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/check_dir.py": {
+     "lines": 6,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/check_env.py": {
+     "lines": 11,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/check_r17.bat": {
+     "lines": 6,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/check_r17.py": {
+     "lines": 10,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/check_res.bat": {
+     "lines": 2,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 2,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/check_res_r17.bat": {
+     "lines": 2,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 2,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/check_results.py": {
+     "lines": 5,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/chk.bat": {
+     "lines": 1,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 2,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/chk.py": {
+     "lines": 11,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/clear_cache.bat": {
+     "lines": 2,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 2,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/clear_cache.py": {
+     "lines": 8,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/copy_data.py": {
+     "lines": 7,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/hermes-resident-runtime.json": {
+     "lines": 164,
+     "counts": {
+      "tg": 0,
+      "secret": 1,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 25,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/hermes.plugin.json": {
+     "lines": 18,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 5,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/launch_r17.bat": {
+     "lines": 2,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 2,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/make_dir.bat": {
+     "lines": 2,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 2,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/openclaw.plugin.json": {
+     "lines": 46,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 2,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/package.json": {
+     "lines": 28,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 3,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/rm_cache.py": {
+     "lines": 7,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/rm_cache2.py": {
+     "lines": 9,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/run_check_r17.bat": {
+     "lines": 2,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 2,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/run_copy_data.bat": {
+     "lines": 2,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 2,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/run_r17.bat": {
+     "lines": 2,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 2,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/run_r17.py": {
+     "lines": 5,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 2,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/run_r17_exp.bat": {
+     "lines": 2,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 2,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/run_r17_full.bat": {
+     "lines": 3,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 4,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/run_r17b.bat": {
+     "lines": 3,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 4,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/run_r17v2.bat": {
+     "lines": 2,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 2,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/run_via_subprocess.py": {
+     "lines": 6,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/skills.json": {
+     "lines": 1,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/test_env.bat": {
+     "lines": 2,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/test_env.py": {
+     "lines": 13,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 2,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/tsconfig.json": {
+     "lines": 14,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/evals/smoke.mjs": {
+     "lines": 89,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/python/docs_tool.py": {
+     "lines": 935,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/python/test_docs_tool.py": {
+     "lines": 292,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/R17/r17_conflict_branch.py": {
+     "lines": 181,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/R17/results.json": {
+     "lines": 1,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/results/results.json": {
+     "lines": 5,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/activate-session-weaver.mjs": {
+     "lines": 23,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/backend-runner-hermes.mjs": {
+     "lines": 179,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 4,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/backend-runner.mjs": {
+     "lines": 6,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/bridge-company-acceptance.mjs": {
+     "lines": 181,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/capability-audit.mjs": {
+     "lines": 91,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/consolidate-backend-agents.mjs": {
+     "lines": 76,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/context-pack-report.mjs": {
+     "lines": 78,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/context-reconcile.mjs": {
+     "lines": 52,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/converge-resident-cron.mjs": {
+     "lines": 3,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/curator-dispatch.mjs": {
+     "lines": 364,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/export-codex-full-history.py": {
+     "lines": 220,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/factual-pack-acceptance.mjs": {
+     "lines": 149,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/formalize-historical-layer.mjs": {
+     "lines": 287,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/graph-embedding-index.mjs": {
+     "lines": 27,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/historical-gap-report.mjs": {
+     "lines": 42,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 2,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/hydrate-historical-evidence.mjs": {
+     "lines": 78,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 3,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/import-agent-raw-backfill.mjs": {
+     "lines": 93,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 3,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/import-historical-network.mjs": {
+     "lines": 36,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 3,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/import-raw-review-candidates.mjs": {
+     "lines": 272,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 2,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/maxim-curator.mjs": {
+     "lines": 90,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/network-dispatch.mjs": {
+     "lines": 210,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 3,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/network-maintainer.mjs": {
+     "lines": 82,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/nightly-resident-cycle-guard.js": {
+     "lines": 84,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/pack-compiler-guard.js": {
+     "lines": 98,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/pack-compiler-runtime.js": {
+     "lines": 330,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/pack-compiler.mjs": {
+     "lines": 165,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/prepare-codex-raw-review.py": {
+     "lines": 175,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/proposal-lifecycle-acceptance.mjs": {
+     "lines": 68,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/quarantine-session-derived-graph.mjs": {
+     "lines": 78,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/runtime-paths.mjs": {
+     "lines": 40,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/session-source.mjs": {
+     "lines": 506,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/session-weaver.mjs": {
+     "lines": 230,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/shared-core-admission-acceptance.mjs": {
+     "lines": 119,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/shared-core-factual-acceptance.mjs": {
+     "lines": 128,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 2,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/verify-context-pack-integrity.mjs": {
+     "lines": 76,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/scripts/verify-tool-contract.mjs": {
+     "lines": 77,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 3,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/src/agent-profiles.ts": {
+     "lines": 201,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/src/docs.registration.test.ts": {
+     "lines": 66,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/src/docs.test.ts": {
+     "lines": 254,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/src/docs.ts": {
+     "lines": 218,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/src/embedding.test.ts": {
+     "lines": 21,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/src/embedding.ts": {
+     "lines": 87,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/src/graph.test.ts": {
+     "lines": 624,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 3,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/src/graph.ts": {
+     "lines": 4471,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/src/historical-network.test.ts": {
+     "lines": 205,
+     "counts": {
+      "tg": 0,
+      "secret": 1,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/src/index.ts": {
+     "lines": 356,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 2,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/src/memory.test.ts": {
+     "lines": 356,
+     "counts": {
+      "tg": 2,
+      "secret": 1,
+      "bearer": 1,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/src/memory.ts": {
+     "lines": 1024,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/src/operator.test.ts": {
+     "lines": 92,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/src/operator.ts": {
+     "lines": 342,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 2,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/src/profile-policy.test.ts": {
+     "lines": 79,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 2,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/src/registration.test.ts": {
+     "lines": 195,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 2,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/src/research.ts": {
+     "lines": 155,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/src/runtime.test.ts": {
+     "lines": 22,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/src/runtime.ts": {
+     "lines": 98,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/src/social.test.ts": {
+     "lines": 224,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 9,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/src/social.ts": {
+     "lines": 483,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 4,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-profiles/src/tooling.ts": {
+     "lines": 156,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    }
+   },
+   "file_count": 104,
+   "total_lines": 17222,
+   "counts": {
+    "tg": 2,
+    "secret": 17,
+    "bearer": 1,
+    "email": 0,
+    "phone": 0,
+    "ip": 0,
+    "winpath": 143,
+    "userhome": 0,
+    "domain": 0
+   }
+  },
+  "resident-research": {
+   "files": {
+    "resident-research/__init__.py": {
+     "lines": 3546,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-research/plugin.yaml": {
+     "lines": 37,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-research/selftest_lit_flags.py": {
+     "lines": 150,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    }
+   },
+   "file_count": 3,
+   "total_lines": 3733,
+   "counts": {
+    "tg": 0,
+    "secret": 0,
+    "bearer": 0,
+    "email": 0,
+    "phone": 0,
+    "ip": 0,
+    "winpath": 1,
+    "userhome": 0,
+    "domain": 0
+   }
+  },
+  "resident-social": {
+   "files": {
+    "resident-social/__init__.py": {
+     "lines": 755,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 9,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "resident-social/plugin.yaml": {
+     "lines": 22,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    }
+   },
+   "file_count": 2,
+   "total_lines": 777,
+   "counts": {
+    "tg": 0,
+    "secret": 0,
+    "bearer": 0,
+    "email": 0,
+    "phone": 0,
+    "ip": 0,
+    "winpath": 9,
+    "userhome": 0,
+    "domain": 0
+   }
+  },
+  "tavily-rotating": {
+   "files": {
+    "tavily-rotating/__init__.py": {
+     "lines": 15,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "tavily-rotating/plugin.yaml": {
+     "lines": 6,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "tavily-rotating/provider.py": {
+     "lines": 405,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 4,
+      "userhome": 0,
+      "domain": 0
+     }
+    }
+   },
+   "file_count": 3,
+   "total_lines": 426,
+   "counts": {
+    "tg": 0,
+    "secret": 0,
+    "bearer": 0,
+    "email": 0,
+    "phone": 0,
+    "ip": 0,
+    "winpath": 4,
+    "userhome": 0,
+    "domain": 0
+   }
+  },
+  "telegram-multiplex-approval": {
+   "files": {
+    "telegram-multiplex-approval/__init__.py": {
+     "lines": 181,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "telegram-multiplex-approval/plugin.yaml": {
+     "lines": 6,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    }
+   },
+   "file_count": 2,
+   "total_lines": 187,
+   "counts": {
+    "tg": 0,
+    "secret": 0,
+    "bearer": 0,
+    "email": 0,
+    "phone": 0,
+    "ip": 0,
+    "winpath": 0,
+    "userhome": 0,
+    "domain": 0
+   }
+  },
+  "video-context": {
+   "files": {
+    "video-context/README.md": {
+     "lines": 67,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "video-context/__init__.py": {
+     "lines": 480,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 1,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "video-context/plugin.yaml": {
+     "lines": 16,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    }
+   },
+   "file_count": 3,
+   "total_lines": 563,
+   "counts": {
+    "tg": 0,
+    "secret": 0,
+    "bearer": 0,
+    "email": 0,
+    "phone": 0,
+    "ip": 0,
+    "winpath": 2,
+    "userhome": 0,
+    "domain": 0
+   }
+  },
+  "world-sense": {
+   "files": {
+    "world-sense/__init__.py": {
+     "lines": 358,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 2,
+      "userhome": 0,
+      "domain": 0
+     }
+    },
+    "world-sense/plugin.yaml": {
+     "lines": 12,
+     "counts": {
+      "tg": 0,
+      "secret": 0,
+      "bearer": 0,
+      "email": 0,
+      "phone": 0,
+      "ip": 0,
+      "winpath": 0,
+      "userhome": 0,
+      "domain": 0
+     }
+    }
+   },
+   "file_count": 2,
+   "total_lines": 370,
+   "counts": {
+    "tg": 0,
+    "secret": 0,
+    "bearer": 0,
+    "email": 0,
+    "phone": 0,
+    "ip": 0,
+    "winpath": 2,
+    "userhome": 0,
+    "domain": 0
+   }
+  }
+ },
+ "skipped": [
+  {
+   "path": ".install-metadata.json",
+   "reason": "framework-level install metadata, not a plugin file"
+  },
+  {
+   "path": ".install-metadata.json.lock",
+   "reason": "framework-level install metadata, not a plugin file"
+  },
+  {
+   "path": "resident-profiles/data/",
+   "reason": "binary dataset directory (cifar-100, ~355MB) — not archived, noted in index"
+  }
+ ],
+ "totals": {
+  "files": 180,
+  "lines": 42996,
+  "counts": {
+   "tg": 2,
+   "secret": 17,
+   "bearer": 2,
+   "email": 0,
+   "phone": 0,
+   "ip": 9,
+   "winpath": 222,
+   "userhome": 8,
+   "domain": 1
+  }
+ }
+}

@@ -1,0 +1,22 @@
+name: resident-social
+version: 1.1.0
+description: "Resident social archive query tools — thin adapters over the existing WeChat (wechat_query.py) and Telegram (telegram_query.py) query scripts plus QQ/WeChat/Telegram source status and media export. Reuses the existing tools via subprocess; no query logic rewritten."
+author: migration-poc
+kind: standalone
+provides_tools:
+  - wechat_search
+  - wechat_messages
+  - wechat_directory
+  - wechat_status
+  - telegram_search
+  - telegram_messages
+  - telegram_sessions
+  - media_export
+  - social_media
+  - social_source_status
+
+contract:
+  toolsets:
+    social: backend-only
+    telegram: all-profiles
+    wechat: all-profiles

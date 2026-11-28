@@ -1,0 +1,22 @@
+name: hermes-telegram-stack
+manifest_version: 2
+api_version: 1
+version: 1.0.0
+description: "Gateway lifecycle supervisor for the local Telegram network stack: smart-proxy (:17890, the only throat hermes TELEGRAM_PROXY goes through) and the Fallback-group node guard (:17891)."
+author: sans
+kind: standalone
+platforms:
+  - windows
+optional_env:
+  - TG_STACK_DISABLE
+  - TG_STACK_HEARTBEAT_SECONDS
+  - TELEGRAM_SMART_PROXY_PORT
+  - TELEGRAM_NODE_GUARD_MUTEX_PORT
+provides_tools: []
+provides_hooks: []
+tags:
+  - gateway
+  - lifecycle
+  - telegram
+  - proxy
+  - supervisor

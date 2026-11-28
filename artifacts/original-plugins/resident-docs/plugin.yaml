@@ -1,0 +1,13 @@
+name: resident-docs
+version: 1.0.0
+description: "Resident office document tools — thin adapters over the existing docs_tool.py (DOCX/XLSX/PPTX/PDF reading, DOCX template filling and inspection). Reuses the existing tool via subprocess; no document logic rewritten."
+author: migration-poc
+kind: standalone
+provides_tools:
+  - docs_read
+  - docs_fill_template
+  - docs_inspect_template
+
+contract:
+  toolsets:
+    docs: all-profiles

@@ -1,0 +1,26 @@
+name: hermes-companion-hall
+manifest_version: 2
+api_version: 1
+version: 1.1.0
+description: "Optional headless Hermes Companion Hall child; follows Gateway process lifetime without changing Gateway state."
+author: sans
+kind: standalone
+platforms:
+  - windows
+  - linux
+  - macos
+requires_env:
+  - HERMES_COMPANION_SERVICE_ROOT
+optional_env:
+  - HERMES_COMPANION_HALL_SCRIPT
+  - HERMES_COMPANION_PYTHON
+  - HERMES_COMPANION_PORT
+  - HERMES_COMPANION_PLUGIN_ENABLED
+  - HERMES_COMPANION_ALLOW_NON_LOOPBACK
+provides_tools: []
+provides_hooks: []
+tags:
+  - gateway
+  - companion
+  - headless
+  - lifecycle

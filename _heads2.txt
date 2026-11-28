@@ -1,0 +1,226 @@
+===== R14
+import numpy as np
+from sklearn.neural_network import MLPClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.datasets import make_classification
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import accuracy_score
+import json, os
+
+SEEDS = [23, 42, 7]
+N_BASE = 5
+N_NEW = 4
+N_FEATURES = 30
+N_SAMPLES = 80
+BASE_SEP = 1.5
+NEW_SEP = 1.2
+OUTPUT_DIR = 'G:/research-loop/workspace/持续学习_台账法_接手_Hermes/ROUNDS/R14'
+os.makedirs(OUTPUT_DIR, exist_ok=True)
+
+def generate_wave_data(n_base, n_new, n_features, n_samples, base_sep, new_sep, seed):
+    np.random.seed(seed)
+    X_base, y_base = make_classification(
+        n_samples=n_base * n_samples, n_features=n_features,
+        n_informative=n_features, n_redundant=0, n_clusters_per_class=1,
+        n_classes=n_base, class_sep=base_sep, random_state=seed)
+    X_new_list, y_new_list = [], []
+    for i in range(n_new):
+        Xi, yi = make_classification(
+            n_samples=n_samples * 2, n_features=n_features,
+            n_informative=n_features, n_redundant=0, n_clusters_per_class=1,
+            n_classes=2, class_sep=new_sep, random_state=seed + 100 + i,
+            weights=[0.5, 0.5])
+        mask = (yi == 0)
+        Xi = Xi[mask]; yi = np.full(mask.sum(), n_base + i)
+        X_new_list.append(Xi); y_new_list.append(yi)
+    X_new = np.vstack(X_new_list); y_new = np.concatenate(y_new_list)
+    return X_base, y_base, X_new, y_new
+
+def extract_features(mlp, X):
+    act = X
+    for w, b in zip(mlp.coefs_[:-1], mlp.intercepts_[:-1]):
+===== R16
+import os, sys, json, time, random
+import numpy as np
+import torch
+import torch.nn as nn
+from torchvision import datasets, transforms, models
+from sklearn.metrics import accuracy_score
+from collections import defaultdict
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_DIR = os.path.join(SCRIPT_DIR, 'data')
+RESULTS_DIR = os.path.join(SCRIPT_DIR, 'R16')
+os.makedirs(RESULTS_DIR, exist_ok=True)
+
+SEEDS = [23, 42, 123]
+NUM_OLD = 80
+NUM_NEW = 20
+WAVES = 5
+CANARY_THRESHOLD = 0.80
+CONFLICT_THRESHOLD = 2.0
+BATCH_SIZE = 128
+
+TRANSFORM = transforms.Compose([
+    transforms.Resize((224, 224)),
+    transforms.ToTensor(),
+    transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
+])
+
+class LedgerModule:
+    def __init__(self, prototype, status='active'):
+        self.prototype = np.array(prototype, dtype=np.float64)
+        self.status = status
+
+class CanaryLedger:
+    def __init__(self, canary_thr, conflict_thr):
+        self.canary_thr = canary_thr
+        self.conflict_thr = conflict_thr
+        self.modules = {}
+        self.rollbacks = []
+
+    def query(self, feat):
+===== R17
+import os, json, numpy as np
+from sklearn.neural_network import MLPClassifier
+from sklearn.datasets import make_classification
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import accuracy_score
+
+SEEDS = [23, 42, 123]
+N_BASE = 5
+N_NEW = 5
+N_FEATURES = 30
+N_SAMPLES = 80
+BASE_SEP = 1.5
+NEW_SEP = 1.2
+CONFLICT_THRESHOLD = 3.5
+OUTPUT_DIR = 'G:/research-loop/workspace/持续学习_台账法_接手_Hermes/ROUNDS/R17'
+os.makedirs(OUTPUT_DIR, exist_ok=True)
+
+def generate_wave_data(n_base, n_new, n_features, n_samples, base_sep, new_sep, seed):
+    np.random.seed(seed)
+    X_base, y_base = make_classification(
+        n_samples=n_base * n_samples, n_features=n_features,
+        n_informative=n_features, n_redundant=0, n_clusters_per_class=1,
+        n_classes=n_base, class_sep=base_sep, random_state=seed)
+    X_new_list, y_new_list = [], []
+    for i in range(n_new):
+        Xi, yi = make_classification(
+            n_samples=n_samples * 2, n_features=n_features,
+            n_informative=n_features, n_redundant=0, n_clusters_per_class=1,
+            n_classes=2, class_sep=new_sep, random_state=seed + 100 + i,
+            weights=[0.5, 0.5])
+        mask = (yi == 0)
+        Xi = Xi[mask]; yi = np.full(mask.sum(), n_base + i)
+        X_new_list.append(Xi); y_new_list.append(yi)
+    X_new = np.vstack(X_new_list); y_new = np.concatenate(y_new_list)
+    return X_base, y_base, X_new, y_new
+===== smoke
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+
+const dist = path.resolve("dist/index.js");
+if (!fs.existsSync(dist)) throw new Error(`build output is missing: ${dist}`);
+const plugin = await import(pathToFileURL(dist).href);
+const graphModule = await import(pathToFileURL(path.resolve("dist/graph.js")).href);
+const evalRoot = "D:/hermes-data/resident-agents-evals";
+fs.mkdirSync(evalRoot, { recursive: true });
+const root = fs.mkdtempSync(path.join(evalRoot, "eval-smoke-"));
+const config = {
+  stateRoot: root,
+  legacyStateRoots: [],
+  python: "python-test",
+  projectAccess: { social: ["smoke-project-a"], docs: ["smoke-project-a", "smoke-project-b"], operator: ["smoke-project-b"] },
+};
+
+const expect = (condition, message) => assert.equal(Boolean(condition), true, message);
+const names = (agent, context = {}) => (plugin.toolsForAgent(agent, config, context) ?? []).map((tool) => tool.name);
+const source = (ref) => ({ ref, summary: "Synthetic smoke evidence.", origin: "curator" });
+function cleanupAfterExit(target) {
+  const cleanup = "const fs=require('node:fs');const target=process.argv[1];setTimeout(()=>fs.rmSync(target,{recursive:true,force:true,maxRetries:5,retryDelay:100}),500);";
+  spawn(process.execPath, ["-e", cleanup, target], { detached: true, stdio: "ignore", windowsHide: true }).unref();
+}
+
+try {
+  const socialTools = names("social");
+===== docs_tool
+#!/usr/bin/env python3
+"""One-shot local Office/PDF reader and fidelity-preserving DOCX template filler."""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+from typing import Any
+
+from lxml import etree
+
+# Windows consoles default stdout to the ANSI/GBK code page, which cannot
+# encode the full Unicode range (\xa0, emoji, rare CJK) found in real
+# documents. Force UTF-8 with lossy fallback so a single odd character can
+# never crash the whole tool call.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
+
+W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+NS = {"w": W_NS}
+XML_SPACE = "{http://www.w3.org/XML/1998/namespace}space"
+XML_PARTS = re.compile(r"^word/(document|header\d*|footer\d*|footnotes|endnotes|comments)\.xml$")
+PLACEHOLDER = re.compile(r"\{\{\s*([^{}\n]+?)\s*\}\}", re.UNICODE)
+LABEL_BLANK = re.compile(
+    r"(?P<label>[^：:\n]{1,80})[：:]\s*(?P<blank>[_＿﹍]{2,}|\s{3,})",
+    re.UNICODE,
+)
+DEFAULT_MAX_SHEET_ROWS = 1000
+DEFAULT_MAX_SHEET_COLUMNS = 100
+
+
+def read_request() -> dict[str, Any]:
+    return json.loads(sys.stdin.buffer.read().decode("utf-8"))
+
+
+def clean_path(text: str, *, must_exist: bool = True) -> Path:
+    target = Path(text).expanduser().resolve()
+    if must_exist and not target.is_file():
+===== selftest_lit
+# -*- coding: utf-8 -*-
+"""resident-research lit_query 参数契约自检（2026-11-16 自修补）。
+
+根因（埋点实证）：handler 用一张手写 flag_map 无条件透传参数，而
+research-lit.py 每个子命令的 argparse 只认其中一部分——paper 不认
+--source、raw 不认 --extra，子进程 100ms 内在 "unrecognized arguments"
+上秒败，调用方看到的是"文献引擎崩溃"。
+
+本测试锁三件事：
+  1) 允许集只有一个事实源：插件枚举出的 flag 集 == 脚本 argparse 的 flag 集；
+  2) 透传有过滤：paper 带 source、raw 带 extra 时命令行里不会出现这些 flag；
+  3) 被丢掉的参数要明说：结果里出现 ignored_args，而不是静默忽略。
+
+全程不打网络：subprocess.run 被替换成桩，只截获命令行。
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+import types
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+PLUGIN = HERE / "__init__.py"
+
+
+def _find_lit_script() -> Path:
+    """插件目录在 profiles/ 下是指向数据根的目录联接，__file__ 解析后层级会变；
+    从插件目录向上找 scripts/research-lit.py，两种入口都适用。"""

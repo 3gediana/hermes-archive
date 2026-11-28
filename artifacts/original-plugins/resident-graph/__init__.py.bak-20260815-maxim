@@ -1,0 +1,1416 @@
+"""Resident knowledge graph query plugin — thin adapter over the federated graph.
+
+Migration PoC (batch 2): mounts the resident-profiles graph query surface
+(graph_query / graph_status) into Hermes WITHOUT importing the OpenClaw
+plugin or its TS build. The query logic lives in ``graph_query.js`` (a
+standalone node:sqlite helper that reuses the lexical SQL/scoring from
+``resident-profiles/src/graph.ts`` — copied with attribution, opened
+READ-ONLY). This module only bridges the Hermes tool registry to that
+script via subprocess and returns slimmed JSON.
+
+Permission model (mirrors graph.ts allowedNamespaces for the ``main``
+orchestrator): the default readable set is ``shared:core`` + the legacy
+shared user layer ``private:agent``. A caller may explicitly opt into one
+of the frontend private namespaces (social/operator/docs) or a
+``shared:project:<id>`` namespace via the ``namespace`` / ``project_id``
+params. There is NO arbitrary SQL surface.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import time
+
+# Existing asset — the live federated graph (source of truth for the
+# resident-profiles plugin). Reused as-is, never rewritten.
+# 路径解析：env > HERMES_HOME 派生 > 默认（与 system-integration/paths.py 同语义）。
+def _env(name: str, default: str = "") -> str:
+    return os.environ.get(name, "").strip() or default
+
+
+def _hermes_data_root() -> str:
+    override = _env("INTEGRATION_HOME")
+    if override:
+        return override
+    home = _env("HERMES_HOME")
+    if home:  # profile 模式 <root>/profiles/<name> → <root>
+        parts = home.replace("/", "\\").rstrip("\\").split("\\")
+        if len(parts) >= 2 and parts[-2].lower() == "profiles":
+            return "\\".join(parts[:-2])
+        return home
+    return r"<DATA_ROOT>"
+
+
+GRAPH_DB = _env("INTEGRATION_GRAPH_DB",
+                r"<DATA_ROOT>")
+GRAPH_QUERY_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "graph_query.js")
+GRAPH_WRITE_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "graph_write.js")
+
+# Semantic-index consumer (OpenClaw side, reused as-is). graph_write.js enqueues
+# nodes into graph_index_queue on every change, but no Hermes tool consumed it
+# after the migration — the queue only grew. Bridge the existing indexer so the
+# Main / nightly maintenance agent can drain it autonomously instead of a human
+# hand-running ad-hoc scripts.
+EMBEDDING_INDEX_SCRIPT = _env(
+    "INTEGRATION_EMBEDDING_INDEX_SCRIPT",
+    r"<DATA_ROOT>")
+
+# Dual-track safety: graph_write.js defaults to the migration isolation copy
+# (see graph_write.js header). Production writes happen ONLY when the operator
+# explicitly sets GRAPH_WRITE_DB to the live federated graph path.
+ISOLATION_WRITE_DB = os.path.join(_hermes_data_root(), "migration", "graph-write-test.sqlite")
+
+# Profile -> federated graph agent_id mapping. Hermes profiles (default/main/
+# social/docs/operator) map onto the resident-profiles frontend agent ids.
+# "default" is the root profile, which carries the main coordinator allocation.
+_PROFILE_TO_AGENT = {
+    "default": "main",
+    "main": "main",
+    "social": "social",
+    "docs": "docs",
+    "operator": "operator",
+}
+
+# In-process Pack cache: agent_id -> (version, content, fetched_at). Packs are
+# rebuilt nightly by the pack compiler; a TTL keeps per-turn injection cheap
+# while propagating a new Pack within ~10 minutes of compilation.
+_PACK_CACHE: dict = {}
+_PACK_CACHE_TTL_SECONDS = 600
+# Live user-model projection is also cached so a turn (and tool-call
+# continuations within a turn) doesn't re-spawn a node subprocess per LLM call.
+# 60s TTL keeps cross-session freshness (a rule stated now is picked up within
+# a minute) while collapsing the per-turn spawn storm into ~1 node run/minute.
+_USER_MODEL_CACHE: dict = {}
+_USER_MODEL_TTL_SECONDS = 60
+
+# Embedding provider config for the semantic recall path (bge-m3 via the same
+# OpenAI-compatible memorySearch.remote as the original resident-profiles
+# plugin). Read ONCE at import from openclaw.json and forwarded to
+# graph_query.js through subprocess env — never written to disk, never logged.
+_OPENCLAW_CONFIG_PATH = _env("INTEGRATION_OPENCLAW_CONFIG", r"<DATA_ROOT>")
+_EMBEDDING_CONFIG = None  # {"model", "base_url", "api_key"} | None
+
+
+def _read_embedding_config():
+    """Load agents.defaults.memorySearch.remote (apiKey/baseUrl) + model once."""
+    try:
+        with open(_OPENCLAW_CONFIG_PATH, "r", encoding="utf-8") as handle:
+            cfg = json.load(handle)
+        memory_search = (cfg.get("agents") or {}).get("defaults", {}).get("memorySearch") or {}
+        remote = memory_search.get("remote") or {}
+        model = str(memory_search.get("model") or "").strip()
+        base_url = str(remote.get("baseUrl") or "").strip().rstrip("/")
+        api_key = str(remote.get("apiKey") or "").strip()
+        if model and base_url and api_key:
+            return {"model": model, "base_url": base_url, "api_key": api_key}
+    except Exception:
+        pass  # no config -> text-only degradation, never an error
+    return None
+
+
+_EMBEDDING_CONFIG = _read_embedding_config()
+
+_SUBPROCESS_FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+_TIMEOUT = 30
+
+
+def _call(payload: dict) -> dict:
+    """Run the standalone query helper; returns its parsed JSON result."""
+    env = os.environ.copy()
+    if _EMBEDDING_CONFIG is not None:
+        # Injected per-call so the script never needs the key on disk.
+        env["GRAPH_EMBEDDING_API_KEY"] = _EMBEDDING_CONFIG["api_key"]
+        env["GRAPH_EMBEDDING_BASE_URL"] = _EMBEDDING_CONFIG["base_url"]
+        env["GRAPH_EMBEDDING_MODEL"] = _EMBEDDING_CONFIG["model"]
+    try:
+        proc = subprocess.run(
+            ["node", GRAPH_QUERY_SCRIPT],
+            input=json.dumps(payload, ensure_ascii=False),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=_TIMEOUT,
+            creationflags=_SUBPROCESS_FLAGS,
+            env=env,
+        )
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "error": "graph query timed out after %ds" % _TIMEOUT}
+    except FileNotFoundError:
+        return {"ok": False, "error": "node executable not found on PATH"}
+    except Exception as exc:  # pragma: no cover - defensive
+        return {"ok": False, "error": "failed to run graph_query.js: %s" % exc}
+    if proc.returncode != 0:
+        return {"ok": False, "error": (proc.stderr or "")[:400] or "graph_query.js exited with code %d" % proc.returncode}
+    try:
+        payload_out = json.loads(proc.stdout or "{}")
+    except ValueError as exc:
+        return {"ok": False, "error": "graph_query.js returned non-JSON: %s" % exc}
+    return payload_out
+
+
+def _call_write(payload: dict) -> dict:
+    """Run the standalone write helper against graph_write.js.
+
+    Mirrors ``_call`` but points at graph_write.js. The target database is
+    controlled exclusively by the GRAPH_WRITE_DB env var: unset -> the
+    migration isolation copy (never production); explicit -> whatever the
+    operator pointed it at (production writes are opt-in only).
+    """
+    env = os.environ.copy()
+    env.setdefault("GRAPH_WRITE_DB", ISOLATION_WRITE_DB)
+    try:
+        proc = subprocess.run(
+            ["node", GRAPH_WRITE_SCRIPT],
+            input=json.dumps(payload, ensure_ascii=False),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=_TIMEOUT,
+            creationflags=_SUBPROCESS_FLAGS,
+            env=env,
+        )
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "error": "graph write timed out after %ds" % _TIMEOUT}
+    except FileNotFoundError:
+        return {"ok": False, "error": "node executable not found on PATH"}
+    except Exception as exc:  # pragma: no cover - defensive
+        return {"ok": False, "error": "failed to run graph_write.js: %s" % exc}
+    if proc.returncode != 0:
+        return {"ok": False, "error": (proc.stderr or "")[:400] or "graph_write.js exited with code %d" % proc.returncode}
+    try:
+        payload_out = json.loads(proc.stdout or "{}")
+    except ValueError as exc:
+        return {"ok": False, "error": "graph_write.js returned non-JSON: %s" % exc}
+    if isinstance(payload_out, dict):
+        # Always expose the actual destination DB so a silent isolation-copy
+        # write (env GRAPH_WRITE_DB unset) is detectable in the tool result.
+        payload_out["_db"] = env["GRAPH_WRITE_DB"]
+        payload_out["_isolation"] = env["GRAPH_WRITE_DB"] == ISOLATION_WRITE_DB
+    return payload_out
+
+
+def _call_embedding(args: list) -> dict:
+    """Run the semantic-index consumer (graph-embedding-index.mjs).
+
+    Mirrors ``_call`` but points at the OpenClaw indexer script so the Main /
+    nightly maintenance agent can drain graph_index_queue autonomously:
+      --status                 -> embeddingStatus() (read-only coverage report)
+      (no args) / --limit N    -> indexPendingEmbeddings(N) (bounded drain)
+
+    Config for the embedding provider is read by the script from
+    OPENCLAW_CONFIG_PATH (<DATA_ROOT>), not from this plugin.
+    """
+    try:
+        proc = subprocess.run(
+            ["node", EMBEDDING_INDEX_SCRIPT, *args],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=180,
+            creationflags=_SUBPROCESS_FLAGS,
+        )
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "error": "embedding indexer timed out"}
+    except FileNotFoundError:
+        return {"ok": False, "error": "node executable not found on PATH"}
+    except Exception as exc:  # pragma: no cover - defensive
+        return {"ok": False, "error": "failed to run graph-embedding-index.mjs: %s" % exc}
+    if proc.returncode != 0:
+        return {"ok": False, "error": (proc.stderr or "")[:400] or "graph-embedding-index.mjs exited with code %d" % proc.returncode}
+    try:
+        payload_out = json.loads(proc.stdout or "{}")
+    except ValueError as exc:
+        return {"ok": False, "error": "graph-embedding-index.mjs returned non-JSON: %s" % exc}
+    if isinstance(payload_out, dict):
+        payload_out["ok"] = payload_out.get("ok", True)
+    return payload_out
+
+
+def _err(message: str) -> str:
+    return json.dumps({"ok": False, "error": message}, ensure_ascii=False)
+
+
+def _int_arg(args: dict, key: str, default: int) -> int:
+    try:
+        return int(args.get(key, default) or default)
+    except (TypeError, ValueError):
+        return default
+
+
+def _bool_arg(args: dict, key: str) -> bool:
+    return args.get(key) is True
+
+
+def _opt(args: dict, *keys: str) -> str:
+    for key in keys:
+        value = str(args.get(key, "") or "").strip()
+        if value:
+            return value
+    return ""
+
+
+def _slim_node(node: dict) -> dict:
+    """Keep only the readable fields the model needs."""
+    source = node.get("source") or {}
+    return {
+        "statement": node.get("statement", ""),
+        "kind": node.get("kind", ""),
+        "namespace": node.get("namespace", ""),
+        "status": node.get("status", ""),
+        "confidence": node.get("confidence"),
+        "score": node.get("score"),
+        "semantic_score": node.get("semantic_score"),
+        "lexical_score": node.get("lexical_score"),
+        "tags": node.get("tags", []),
+        "source": source.get("ref", ""),
+        "updatedAt": node.get("updatedAt", ""),
+    }
+
+
+GRAPH_QUERY_SCHEMA = {
+    "name": "graph_query",
+    "description": (
+        "Query the resident knowledge graph (federated graph, read-only). "
+        "Returns compact evidence nodes: statement, kind, namespace, status, "
+        "confidence, tags, and source. Deterministic lexical matching with "
+        "bigram term scoring first; when the lexical result is thin (<3 hits "
+        "or top score < 2) it automatically supplements with bge-m3 semantic "
+        "recall (cosine over the stored graph_embeddings, minimum score 0.56, "
+        "fused as lexical base + extra semantic nodes). Falls back to "
+        "text-only when no embedding key is configured or the embedding API "
+        "fails. Default scope is shared:core + private:agent; explicitly opt "
+        "into a frontend private namespace (social/operator/docs) or a shared "
+        "project with the namespace / project_id params. It never writes "
+        "graph data and never opens raw archives."
+    ),
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "query": {
+                "type": "string",
+                "description": "Search terms to match against node statements, aliases, and tags.",
+            },
+            "semantic": {
+                "type": "boolean",
+                "description": "Allow embedding-index semantic recall when the lexical result is thin (default true).",
+                "default": True,
+            },
+            "scope": {
+                "type": "string",
+                "enum": ["all_visible", "core", "own", "project"],
+                "description": "Namespace scope: core = shared:core + private:agent; own = shared:core only; project = shared:project:<project_id>; all_visible = core default.",
+                "default": "all_visible",
+            },
+            "namespace": {
+                "type": "string",
+                "enum": ["shared:core", "private:agent", "private:social", "private:operator", "private:docs"],
+                "description": "Explicit read-only namespace to search (overrides scope).",
+            },
+            "project_id": {
+                "type": "string",
+                "description": "Project id when scope=project (searches shared:project:<id>).",
+            },
+            "limit": {
+                "type": "integer",
+                "description": "Maximum number of nodes to return (default 12, max 50).",
+                "default": 12,
+            },
+            "kinds": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional node kind filter (e.g. tool_knowledge, spec, strategy).",
+            },
+            "include_inactive": {
+                "type": "boolean",
+                "description": "Include non-live statuses (expired/archived/...) when true.",
+                "default": False,
+            },
+        },
+        "required": ["query"],
+    },
+}
+
+GRAPH_STATUS_SCHEMA = {
+    "name": "graph_status",
+    "description": (
+        "Show federated graph statistics: total nodes/edges, live counts, "
+        "namespace distribution, context pack version, and embedding count. "
+        "Read-only."
+    ),
+    "parameters": {
+        "type": "object",
+        "properties": {},
+    },
+}
+
+
+def _handle_graph_query(args: dict, **kw) -> str:
+    query = str(args.get("query", "")).strip()
+    if not query:
+        return _err("query is required")
+    payload = {
+        "op": "query",
+        "query": query,
+        "limit": _int_arg(args, "limit", 12),
+        "include_inactive": _bool_arg(args, "include_inactive"),
+    }
+    if isinstance(args.get("semantic"), bool):
+        payload["semantic"] = args["semantic"]
+    scope = _opt(args, "scope") or "all_visible"
+    if scope in ("core", "own", "project", "all_visible"):
+        payload["scope"] = scope
+    namespace = _opt(args, "namespace")
+    if namespace:
+        payload["namespace"] = namespace
+    project_id = _opt(args, "project_id")
+    if project_id:
+        payload["project_id"] = project_id
+    kinds = args.get("kinds")
+    if isinstance(kinds, list):
+        cleaned = [str(k).strip() for k in kinds if str(k).strip()]
+        if cleaned:
+            payload["kinds"] = cleaned[:16]
+    result = _call(payload)
+    if not result.get("ok"):
+        return json.dumps(result, ensure_ascii=False)
+    nodes = result.get("nodes") or []
+    response = {
+        "ok": True,
+        "query": query,
+        "recall": result.get("recall", "lexical"),
+        "namespaces": result.get("namespaces", []),
+        "count": len(nodes),
+        "nodes": [_slim_node(n) for n in nodes if isinstance(n, dict)],
+    }
+    semantic = result.get("semantic")
+    if isinstance(semantic, dict):
+        response["semantic"] = semantic
+    if "semantic_error" in result:
+        response["semantic_error"] = str(result["semantic_error"])
+    return json.dumps(response, ensure_ascii=False)
+
+
+def _handle_graph_status(args: dict, **kw) -> str:
+    result = _call({"op": "status"})
+    if not result.get("ok"):
+        return json.dumps(result, ensure_ascii=False)
+    return json.dumps(
+        {
+            "ok": True,
+            "database_path": result.get("database_path", ""),
+            "as_of_seq": result.get("as_of_seq"),
+            "nodes": result.get("nodes"),
+            "edges": result.get("edges"),
+            "context_packs": result.get("context_packs"),
+            "embeddings": result.get("embeddings"),
+        },
+        ensure_ascii=False,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Semantic index (graph.ts: embeddingStatus / indexPendingEmbeddings).
+# Bridges the OpenClaw graph-embedding-index.mjs so the Main / nightly
+# maintenance agent can drain graph_index_queue autonomously.
+# ---------------------------------------------------------------------------
+
+GRAPH_EMBEDDING_STATUS_SCHEMA = {
+    "name": "graph_embedding_status",
+    "description": (
+        "Show semantic-index coverage: how many verified/active non-sensitive "
+        "graph nodes have embedding vectors vs eligible, plus pending count. "
+        "Read-only; use graph_embedding_index to drain the backlog."
+    ),
+    "parameters": {"type": "object", "properties": {}},
+}
+
+
+GRAPH_EMBEDDING_INDEX_SCHEMA = {
+    "name": "graph_embedding_index",
+    "description": (
+        "Drain the semantic-index queue: generate bge-m3 embedding vectors for "
+        "a bounded number of verified/active non-sensitive graph nodes that "
+        "still lack them (graph_write.js enqueues on every node change). "
+        "Pure index maintenance — never changes facts, edges, permissions or "
+        "Packs. Run when graph_status shows a large embedding backlog."
+    ),
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "limit": {
+                "type": "integer",
+                "description": "Max nodes to index this call (1-256, default 64).",
+            },
+        },
+    },
+}
+
+
+def _handle_graph_embedding_status(args: dict, **kw) -> str:
+    return json.dumps(_call_embedding(["--status"]), ensure_ascii=False)
+
+
+def _handle_graph_embedding_index(args: dict, **kw) -> str:
+    limit = _int_arg(args, "limit", 64)
+    limit = max(1, min(256, limit))
+    return json.dumps(_call_embedding(["--limit", str(limit)]), ensure_ascii=False)
+
+
+# ---------------------------------------------------------------------------
+# Feedback queue + extraction policies (graph.ts: submitFeedback /
+# openFeedbackList / resolveFeedback / extractionPolicies).
+# ---------------------------------------------------------------------------
+
+GRAPH_SUBMIT_FEEDBACK_SCHEMA = {
+    "name": "graph_submit_feedback",
+    "description": (
+        "Hand the user's correction, preference or complaint to the backend "
+        "extraction channel (graph_user_feedback queue). Main never edits "
+        "graph facts directly: this tool only delivers the user's voice to "
+        "the backend queue, where the weaver adjusts extraction policy and "
+        "records accordingly. The user should never be asked to perform "
+        "backend actions."
+    ),
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "feedback": {
+                "type": "string",
+                "description": "The user's correction, preference or complaint (4-1200 chars).",
+            },
+            "kind": {
+                "type": "string",
+                "description": "Optional feedback kind (default 'extraction').",
+            },
+            "session_ref": {
+                "type": "string",
+                "description": "Session reference identifying where the feedback originated.",
+            },
+        },
+        "required": ["feedback", "session_ref"],
+    },
+}
+
+GRAPH_REPORT_ERROR_SCHEMA = {
+    "name": "graph_report_error",
+    "description": (
+        "事实纠错的标准入口（前台）：当用户指出图谱里某条记录有误时，"
+        "用它引用具体 node，标记该记录为 disputed（不再作为权威事实，证据保留）"
+        "并把纠正信息结构化提交给后台。后台 weaver 会在下一轮验证并正式更正/清理。"
+        "这是从任何前台 agent 修正错误事实的统一程序。"
+    ),
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "node_id": {"type": "string", "description": "出错的图谱节点 id（从 graph_query 结果可得）"},
+            "correct_statement": {"type": "string", "description": "用户指正后的正确表述（若有）"},
+            "reason": {"type": "string", "description": "为什么该记录有误"},
+            "session_ref": {"type": "string", "description": "报告来源的会话标识"},
+        },
+        "required": ["node_id", "reason", "session_ref"],
+    },
+}
+
+GRAPH_LIST_OPEN_FEEDBACK_SCHEMA = {
+    "name": "graph_list_open_feedback",
+    "description": (
+        "Read up to 50 open user feedback items submitted by Main "
+        "(corrections, preferences, complaints). Handle each one: adjust your "
+        "extraction standard or correct the affected record, persist durable "
+        "strategies with graph_record_extraction_policy, then resolve it here. "
+        "Backend role only (weaver/validator)."
+    ),
+    "parameters": {"type": "object", "properties": {}},
+}
+
+GRAPH_RESOLVE_FEEDBACK_SCHEMA = {
+    "name": "graph_resolve_feedback",
+    "description": (
+        "Mark one previously open user feedback item as done after its "
+        "extraction-policy or record correction has been applied. Backend "
+        "role only (weaver/validator)."
+    ),
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "feedback_id": {
+                "type": "string",
+                "description": "Feedback id returned by graph_list_open_feedback.",
+            },
+        },
+        "required": ["feedback_id"],
+    },
+}
+
+GRAPH_RECORD_EXTRACTION_POLICY_SCHEMA = {
+    "name": "graph_record_extraction_policy",
+    "description": (
+        "Persist a user-derived extraction strategy (what to keep, what to "
+        "drop, what to reclassify) into the active policy layer. Weaver-only: "
+        "this is the backend rule store that shapes future session extraction; "
+        "it never edits graph facts directly."
+    ),
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "rule": {
+                "type": "string",
+                "description": "The user's standard, as a durable extraction rule (4-800 chars).",
+            },
+            "kind": {
+                "type": "string",
+                "description": "Optional policy kind (default 'extraction').",
+            },
+            "source_ref": {
+                "type": "string",
+                "description": "Session/source reference for provenance.",
+            },
+        },
+        "required": ["rule", "source_ref"],
+    },
+}
+
+GRAPH_CONSOLIDATE_POLICIES_SCHEMA = {
+    "name": "graph_consolidate_policies",
+    "description": (
+        "Retire duplicate extraction policies that the maintenance agent "
+        "identified as re-statements of one rule (same intent, different "
+        "wording). Retired rows stay in the table as evidence but drop out of "
+        "graph_extraction_policies. Weaver-only. Run after reviewing the full "
+        "list from graph_extraction_policies; keep the most complete wording."
+    ),
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "policy_ids": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "policy_ids to retire (the redundant copies; NOT the keeper).",
+            },
+        },
+        "required": ["policy_ids"],
+    },
+}
+
+
+def _handle_graph_consolidate_policies(args: dict, **kw) -> str:
+    ids = args.get("policy_ids") or []
+    if not isinstance(ids, list) or not ids:
+        return _err("policy_ids is required (non-empty list)")
+    result = _call_write({"op": "consolidate_policies", "policy_ids": [str(i) for i in ids]})
+    return json.dumps(result, ensure_ascii=False)
+
+
+GRAPH_EXTRACTION_POLICIES_SCHEMA = {
+    "name": "graph_extraction_policies",
+    "description": (
+        "List the active extraction strategies from graph_extraction_policies "
+        "(read-only). These are durable user-derived rules that shape how "
+        "sessions are woven into the graph; apply them as the current "
+        "extraction standard."
+    ),
+    "parameters": {"type": "object", "properties": {}},
+}
+
+CONTEXT_COMPILER_PUBLISH_SCHEMA = {
+    "name": "context_compiler_publish",
+    "description": (
+        "Publish one complete replacement context Pack for an enabled "
+        "frontend agent (main/social/operator/docs), compiled from the "
+        "current formal graph source and its role profile. This is a "
+        "complete replacement, not an appended digest: it supersedes the "
+        "agent's current Pack in the same transaction. Validator-only: "
+        "never changes graph facts. The Pack must not expose raw source "
+        "identifiers or graph handles."
+    ),
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "agent_id": {
+                "type": "string",
+                "description": "Target frontend agent id (main/social/operator/docs).",
+            },
+            "content": {
+                "type": "string",
+                "description": "The complete replacement Pack prose (Chinese, structured, <=100K chars, <=40K tokens).",
+            },
+            "mode": {
+                "type": "string",
+                "description": "Optional pack mode (default 'default').",
+            },
+            "scope_key": {
+                "type": "string",
+                "description": "Optional scope key (default 'default').",
+            },
+            "source_node_ids": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional cited approved source node ids (must be authorized and pack-eligible).",
+            },
+            "expires_in_hours": {
+                "type": "integer",
+                "description": "Optional expiry for non-default packs (1-720 hours).",
+            },
+            "diff_summary": {
+                "type": "string",
+                "description": "Optional short summary of what changed vs the previous Pack.",
+            },
+        },
+        "required": ["agent_id", "content"],
+    },
+}
+
+GRAPH_REVIEW_PACK_SCHEMA = {
+    "name": "graph_review_pack",
+    "description": (
+        "Backend weaver/validator assessment of the CURRENT Pack's entries: "
+        "mark each section/entry as keep / update / remove with a reason and "
+        "confidence. Persisted to graph_meta; the next compile reads it so the "
+        "nightly revision is driven by the backend's discrimination of what is "
+        "still useful, what changed, and what is stale or contradictory. "
+        "Advisory: the compiler still judges against the graph source. "
+        "Weaver/validator-only."
+    ),
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "agent_id": {
+                "type": "string",
+                "description": "Target frontend agent id (main/social/operator/docs).",
+            },
+            "entries": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "ref": {
+                            "type": "string",
+                            "description": "Reference to the Pack entry/section (heading or quote of the first line).",
+                        },
+                        "verdict": {
+                            "type": "string",
+                            "enum": ["keep", "update", "remove"],
+                            "description": "keep = still valid; update = facts changed; remove = stale/contradictory/unused.",
+                        },
+                        "reason": {
+                            "type": "string",
+                            "description": "Why (600 chars max).",
+                        },
+                        "confidence": {
+                            "type": "number",
+                            "description": "0-1 confidence in the verdict (default 0.7).",
+                        },
+                    },
+                    "required": ["ref", "verdict"],
+                },
+                "description": "Up to 100 assessed entries.",
+            },
+            "mode": {
+                "type": "string",
+                "description": "Optional pack mode (default 'default').",
+            },
+            "scope_key": {
+                "type": "string",
+                "description": "Optional scope key (default 'default').",
+            },
+            "reviewer": {
+                "type": "string",
+                "description": "Optional reviewer id (default 'network_weaver').",
+            },
+        },
+        "required": ["agent_id", "entries"],
+    },
+}
+
+
+def _handle_graph_submit_feedback(args: dict, **kw) -> str:
+    feedback = str(args.get("feedback", "")).strip()
+    session_ref = str(args.get("session_ref", "")).strip()
+    if not feedback or not session_ref:
+        return _err("feedback and session_ref are required")
+    result = _call_write(
+        {"op": "submit_feedback", "feedback": feedback, "kind": _opt(args, "kind"), "session_ref": session_ref}
+    )
+    return json.dumps(result, ensure_ascii=False)
+
+
+def _handle_graph_report_error(args: dict, **kw) -> str:
+    """Frontend error-correction lane: the user says a stored fact is wrong.
+
+    Marks the referenced node as `disputed` (no longer authoritative, but kept
+    as evidence) AND files a structured user-feedback record so the backend
+    weaver validates and formally corrects/supersedes it on the next cycle.
+    This is the standard procedure for fixing a wrong fact, from any frontend.
+    """
+    node_id = str(args.get("node_id") or "").strip()
+    correct_statement = str(args.get("correct_statement") or "").strip()
+    reason = str(args.get("reason") or "").strip()
+    session_ref = str(args.get("session_ref") or "").strip()
+    if not node_id or not reason:
+        return _err("node_id and reason are required")
+    if not session_ref:
+        return _err("session_ref is required (which session reported this)")
+
+    # 1) Dispute the node (frontend cannot fully delete; backend validates).
+    dispute = _call_write({
+        "op": "maintain", "action": "set_node_status",
+        "node_id": node_id, "status": "disputed",
+        "detail": "前台报告事实有误，待后台验证：%s" % reason,
+    })
+    if not dispute.get("ok"):
+        return json.dumps(dispute, ensure_ascii=False)
+
+    # 2) File the correction as structured feedback for the backend.
+    fb_text = ("[事实纠错] node=%s 记录有误。原因：%s。"
+               "用户指正%s。请后台验证后正式更正/清理。" % (
+                   node_id, reason,
+                   ("应为：" + correct_statement) if correct_statement else "（未提供正确版本）",
+               ))
+    fb = _call_write({
+        "op": "submit_feedback", "feedback": fb_text,
+        "kind": "fact-correction", "session_ref": session_ref,
+    })
+
+    return json.dumps({
+        "ok": True,
+        "node_id": node_id,
+        "marked": "disputed",
+        "feedback_filed": bool(fb.get("ok")),
+        "note": "该节点已标记为 disputed（不再作为权威事实，证据保留）。后台 weaver 将验证并正式更正/清理。",
+    }, ensure_ascii=False)
+
+
+def _handle_graph_list_open_feedback(args: dict, **kw) -> str:
+    return json.dumps(_call({"op": "open_feedback"}), ensure_ascii=False)
+
+
+def _handle_graph_resolve_feedback(args: dict, **kw) -> str:
+    feedback_id = str(args.get("feedback_id", "")).strip()
+    if not feedback_id:
+        return _err("feedback_id is required")
+    return json.dumps(_call_write({"op": "resolve_feedback", "feedback_id": feedback_id}), ensure_ascii=False)
+
+
+def _handle_graph_record_extraction_policy(args: dict, **kw) -> str:
+    rule = str(args.get("rule", "")).strip()
+    source_ref = str(args.get("source_ref", "")).strip()
+    if not rule or not source_ref:
+        return _err("rule and source_ref are required")
+    result = _call_write(
+        {"op": "record_policy", "rule": rule, "kind": _opt(args, "kind"), "source_ref": source_ref}
+    )
+    return json.dumps(result, ensure_ascii=False)
+
+
+def _handle_graph_extraction_policies(args: dict, **kw) -> str:
+    return json.dumps(_call({"op": "policies"}), ensure_ascii=False)
+
+
+def _handle_context_compiler_publish(args: dict, **kw) -> str:
+    agent_id = str(args.get("agent_id", "")).strip()
+    content = str(args.get("content", "")).strip()
+    if not agent_id or not content:
+        return _err("agent_id and content are required")
+    payload = {
+        "op": "publish",
+        "agent_id": agent_id,
+        "content": content,
+    }
+    if _opt(args, "mode"):
+        payload["mode"] = _opt(args, "mode")
+    if _opt(args, "scope_key"):
+        payload["scope_key"] = _opt(args, "scope_key")
+    if args.get("source_node_ids") is not None:
+        payload["source_node_ids"] = args.get("source_node_ids")
+    if args.get("expires_in_hours") is not None:
+        payload["expires_in_hours"] = int(args.get("expires_in_hours"))
+    if _opt(args, "diff_summary"):
+        payload["diff_summary"] = _opt(args, "diff_summary")
+    return json.dumps(_call_write(payload), ensure_ascii=False)
+
+
+GRAPH_WRITE_KNOWLEDGE_SCHEMA = {
+    "name": "graph_write_knowledge",
+    "description": (
+        "写入一条即时知识节点到共享图谱（经 graph_write.js write_knowledge）。"
+        "只在用户明确陈述新的重要事实（决定、偏好、关系、事实变化）时调用，"
+        "用于对话中即时落盘、不等夜间编织。statement 用原文或忠实转述；"
+        "confidence <0.7 不要写入。target_scope='shared_core' 写共享层，"
+        "否则 target_agent_id 写对应 private 层。"
+    ),
+    "type": "object",
+    "properties": {
+        "target_scope": {
+            "type": "string",
+            "enum": ["shared_core", "agent"],
+            "description": "shared_core = 所有 agent 共享的知识；agent = 指定 agent 私有知识（默认 agent）。",
+        },
+        "target_agent_id": {
+            "type": "string",
+            "enum": ["main", "social", "operator", "docs"],
+            "description": "target_scope=agent 时必填，写入 private:<agent> 命名空间。",
+        },
+        "kind": {
+            "type": "string",
+            "description": "节点类型（preference/fact/project_fact/relationship/decision 等）。",
+        },
+        "statement": {"type": "string", "description": "事实陈述，忠实于用户原意。"},
+        "confidence": {"type": "number", "description": "0-1 置信度，默认 0.7。"},
+        "aliases": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "可选别名（人名/群名/项目名的其他称呼）。",
+        },
+        "source": {
+            "type": "object",
+            "properties": {
+                "ref": {"type": "string"},
+                "summary": {"type": "string"},
+                "session_ref": {"type": "string"},
+            },
+            "description": "来源信息（可选）。",
+        },
+        "conditions": {
+            "type": "string",
+            "description": "适用条件（可选，一句描述何时该知识适用）。",
+        },
+        "exceptions": {
+            "type": "string",
+            "description": "例外情况（可选，一句描述何时不适用）。",
+        },
+    },
+    "required": ["statement"],
+}
+
+
+def _handle_graph_write_knowledge(args: dict, **kw) -> str:
+    """即时写入：agent 对话中识别用户明确陈述的关键事实，立刻落盘图谱。
+
+    自动补全机器元数据（source/scope/tags/risk），agent 只需提供
+    statement + kind + confidence + target。shared_core 默认视为对
+    所有前端角色生效的稳定用户知识（用户偏好/决定本就全员相关）。
+    """
+    statement = str(args.get("statement", "")).strip()
+    if not statement:
+        return _err("statement is required")
+    target_scope = str(args.get("target_scope") or "agent")
+    if target_scope not in ("shared_core", "agent"):
+        return _err("target_scope must be shared_core or agent")
+
+    now_iso = __import__("datetime").datetime.now().isoformat(timespec="seconds")
+    # 从工具调用上下文尽量拿当前会话引用（Hermes 传入 kw 时）
+    session_ref = ""
+    if isinstance(kw, dict):
+        session_ref = str(kw.get("session_id") or kw.get("session_ref") or "").strip()
+    source = {
+        "ref": f"hermes-conversation:{session_ref or 'unknown'}:{now_iso}",
+        "summary": "用户在与 agent 对话中直接陈述",
+        "time_range": now_iso,
+        "session_ref": session_ref or "conversation",
+        "message_range": "conversation",
+    }
+    if session_ref:
+        source["session_ref"] = session_ref
+        source["message_range"] = "conversation"
+
+    payload = {
+        "op": "write_knowledge",
+        "kind": str(args.get("kind") or "user_fact").strip(),
+        "statement": statement,
+        "assertion": "user_asserted",
+        "confidence": float(args.get("confidence") or 0.7),
+        "target_scope": target_scope,
+        "source": source,
+        "risk": "low",
+    }
+    if target_scope == "agent":
+        target_agent_id = str(args.get("target_agent_id") or "").strip()
+        if target_agent_id not in ("social", "operator", "docs"):
+            return _err("target_scope=agent requires target_agent_id in social/operator/docs")
+        payload["target_agent_id"] = target_agent_id
+        payload["scope"] = str(args.get("scope") or "该 agent 的职责范围").strip()
+        payload["conditions"] = str(args.get("conditions") or "该 agent 处理相关事务时").strip()
+        payload["exceptions"] = str(args.get("exceptions") or "用户明确另行说明时").strip()
+    else:
+        # shared_core 门槛：显式 scope/conditions/exceptions + 跨角色 stable tags
+        payload["scope"] = str(args.get("scope") or "所有前端 agent 处理用户事务时").strip()
+        payload["conditions"] = str(args.get("conditions") or "该知识当前有效").strip()
+        payload["exceptions"] = str(args.get("exceptions") or "用户后续明确变更时").strip()
+        tags = [str(t) for t in (args.get("tags") or []) if isinstance(t, str) and t.strip()][:16]
+        if not any(t.startswith("agent:") or t.startswith("domain:") for t in tags):
+            tags.append("agent:all")
+        if not any(t in ("stable", "durable", "stability:explicit", "stability:repeated") for t in tags):
+            tags.append("stable")
+        payload["tags"] = tags
+
+    aliases = args.get("aliases")
+    if isinstance(aliases, list) and aliases:
+        payload["aliases"] = [str(a) for a in aliases][:20]
+    return json.dumps(_call_write(payload), ensure_ascii=False)
+
+
+def _handle_graph_review_pack(args: dict, **kw) -> str:
+    """Backend weaver/validator marks the CURRENT Pack's entries keep/update/remove.
+
+    Persisted to graph_meta; pack-compiler.mjs reads it on the next compile so
+    the nightly revision is driven by the backend's discrimination of what is
+    still useful, what changed, and what is stale/contradictory.
+    """
+    agent_id = str(args.get("agent_id", "")).strip()
+    if not agent_id:
+        return _err("agent_id is required")
+    entries = args.get("entries")
+    if not isinstance(entries, list):
+        return _err("entries must be a list of {ref, verdict, reason, confidence}")
+    payload = {
+        "op": "review_pack",
+        "agent_id": agent_id,
+        "entries": entries,
+    }
+    if _opt(args, "mode"):
+        payload["mode"] = _opt(args, "mode")
+    if _opt(args, "scope_key"):
+        payload["scope_key"] = _opt(args, "scope_key")
+    if _opt(args, "reviewer"):
+        payload["reviewer"] = _opt(args, "reviewer")
+    return json.dumps(_call_write(payload), ensure_ascii=False)
+
+
+# ---------------------------------------------------------------------------
+# Pack auto-injection (currentGraphRecall equivalent)
+#
+# OpenClaw resident-profiles injects the profile's current Context Pack into
+# the agent context on every turn (before_prompt_build -> prependContext).
+# Hermes has no prompt-build plugin hook; the per-turn injection channel is
+# the ``pre_llm_call`` lifecycle hook, whose returned {"context": ...} rides
+# the user message of that turn (ephemeral, never persisted). This registers
+# that hook and serves each profile's current Pack (graph_context_packs
+# state='current', mode='default', scope_key='default', latest version) with
+# a fallback to the 'fallback' state Pack. Content is injected verbatim.
+# ---------------------------------------------------------------------------
+
+def _active_agent_id() -> str:
+    """Resolve the current Hermes profile into a federated graph agent id.
+
+    Reads the active profile name the same way the profile-aware prompt hint
+    does (agent/file_safety._resolve_active_profile_name). In multiplex
+    gateway mode each profile turn runs under its own HERMES_HOME override,
+    so the profile resolves per turn.
+    """
+    try:
+        from agent.file_safety import _resolve_active_profile_name
+        profile = _resolve_active_profile_name()
+    except Exception:
+        profile = "default"
+    return _PROFILE_TO_AGENT.get(profile, "main")
+
+
+def _current_pack_content(agent_id: str) -> dict:
+    """Return the current Pack for *agent_id* (cached), or {} when absent."""
+    now = time.time()
+    cached = _PACK_CACHE.get(agent_id)
+    if cached and (now - cached[2]) < _PACK_CACHE_TTL_SECONDS:
+        return {"version": cached[0], "content": cached[1]}
+    result = _call({"op": "current_pack", "agent_id": agent_id})
+    if not result.get("ok") or not result.get("found"):
+        _PACK_CACHE[agent_id] = (0, "", now)
+        return {}
+    version = result.get("version") or 0
+    content = result.get("content") or ""
+    _PACK_CACHE[agent_id] = (version, content, now)
+    return {"version": version, "content": content}
+
+
+def _format_capability_map(entries: list[dict]) -> str:
+    """Render the two-tier capability map (progressive disclosure).
+
+    entries: [{label, entry, is_new}]. Graduated capabilities get an INDEX line
+    (trigger/purpose = first segment before ｜, <=100 chars — enough to know
+    WHEN to reach for it, not HOW); new ones (<=48h introduction window) get
+    their full entry so the framework learns what the new arrival does.
+    The header makes the on-demand hop explicit and one-step: graph_query is in
+    the always-loaded graph toolset, so "认出门路 → 拉详情" is a dependable
+    single hop, not a guess — this is what keeps the flow intact."""
+    lines = []
+    for e in entries:
+        entry = e["entry"]
+        if e.get("is_new"):
+            detail = entry if len(entry) <= 180 else entry[:177] + "..."
+            lines.append("- %s[新]：%s" % (e["label"], detail))
+        else:
+            trigger = re.split(r"[｜|]", entry, maxsplit=1)[0].strip()
+            if len(trigger) > 100:
+                trigger = trigger[:97] + "..."
+            lines.append("- %s：%s" % (e["label"], trigger))
+    return ("框架内能力地图（索引——认出门路后用 graph_query 搜名字拉详情，资源/复用都在里面；"
+            "[新]=48h 内新建成，详情直接展出）:\n" + "\n".join(lines))
+
+
+def _user_model_projection(agent_id: str) -> str:
+    """Return the TTL-cached self+user model text for *agent_id* ('' when empty).
+
+    This is the agent's "sense of self" injected every turn — NOT a prompt
+    telling it what to do, but its OWN remembered state: what it has forged
+    (tools it created), what capability gaps it recorded, and what world
+    knowledge it has accumulated. It reads like memory, so the agent carries
+    its growth across sessions naturally, and notices its own limitations the
+    way a person notices what they don't know.
+
+    60s TTL collapses the node-spawn storm in the request path (~1/min, not N/
+    turn). Fails soft.
+    """
+    now = time.time()
+    cached = _USER_MODEL_CACHE.get(agent_id)
+    if cached and (now - cached[1]) < _USER_MODEL_TTL_SECONDS:
+        return cached[0]
+    blocks = []
+    try:
+        um = _call({
+            "op": "query", "query": "", "semantic": False,
+            "kinds": ["user_fact", "preference", "goal"],
+            "namespace": "shared:core", "limit": 20,
+        })
+        if um.get("ok") and um.get("nodes"):
+            lines = [
+                "- [%s] %s" % (n.get("kind", "?"), n.get("statement", ""))
+                for n in um["nodes"] if n.get("statement")
+            ]
+            if lines:
+                blocks.append("用户模型:\n" + "\n".join(lines))
+    except Exception:
+        pass
+
+    # Self-model: HIGH-FREQUENCY self-cognition that matters every turn —
+    # what the agent itself has forged (tools it created) and what capability
+    # gaps it recorded. World knowledge (things it learned about the world) is
+    # NOT injected here: that's low-frequency, load-on-demand via
+    # world_sense_status / graph query, so the context stays lean (progressive
+    # disclosure tier-3: metadata resident, content fetched when needed).
+    try:
+        # Split queries so HIGH-freq self-model records (tools/gaps/curiosity)
+        # are never crowded out by the larger world-knowledge set.
+        sm = _call({
+            "op": "query", "query": "", "semantic": False,
+            "kinds": ["self_model"],
+            "namespace": "private:agent", "limit": 15,
+        })
+        if sm.get("ok") and sm.get("nodes"):
+            lines = []
+            for n in sm["nodes"]:
+                st = n.get("statement", "")
+                if st.startswith("[自造工具]") or st.startswith("[能力缺口]") or st.startswith("[能力自补]") or st.startswith("[好奇问题]"):
+                    lines.append("- [%s] %s" % (n.get("kind", "?"), st))
+            if lines:
+                blocks.append("自我模型（我会什么/缺什么/好奇什么）:\n" + "\n".join(lines))
+    except Exception:
+        pass
+
+    try:
+        # World-knowledge TOPIC INDEX (low-freq; detail fetched on demand).
+        sm = _call({
+            "op": "query", "query": "", "semantic": False,
+            "kinds": ["world_knowledge"],
+            "namespace": "private:agent", "limit": 15,
+        })
+        if sm.get("ok") and sm.get("nodes"):
+            world_topics = []
+            for n in sm["nodes"]:
+                st = n.get("statement", "")
+                # Low-freq world knowledge: inject only a light TOPIC INDEX so
+                # the agent knows it already learned X (avoids re-learning);
+                # full detail is fetched on demand via world_sense_status.
+                if st.startswith("[世界感知]"):
+                    topic = st.replace("[世界感知]", "").strip()
+                    topic = topic.split("：")[0].split(":")[0].strip()[:40]
+                    if topic and topic not in world_topics:
+                        world_topics.append(topic)
+            if world_topics:
+                blocks.append(
+                    "我已了解的世界话题（详情按需用 world_sense_status 查，不必重新学）:\n"
+                    + "\n".join("- " + t for t in world_topics[:10])
+                )
+    except Exception:
+        pass
+
+    # Capability MAP: every agent self-registers reusable capabilities it built
+    # (kind=capability, statement "[能力] agent=<id> 【name】：..." in the shared
+    # private:agent layer). Progressive disclosure, two tiers:
+    #   tier-1 (resident): an INDEX line per capability — name + trigger/purpose
+    #     (first segment before ｜), so the agent knows WHEN to reach for it;
+    #   tier-2 (on demand): full entry (资源/复用) via one graph_query hop —
+    #     the map footer tells the agent exactly how to fetch it.
+    # Exception: capabilities registered within 48h get their FULL entry during
+    # the introduction window ([新]) so the whole framework learns what the new
+    # arrival actually does; after that they graduate to index lines. This keeps
+    # the per-turn map O(80 chars/entry) as the builder keeps adding capabilities,
+    # while the trigger line preserves flow continuity (see note at the footer).
+    try:
+        cm = _call({
+            "op": "query", "query": "", "semantic": False,
+            "kinds": ["capability"],
+            "namespace": "private:agent", "limit": 30,
+        })
+        if cm.get("ok") and cm.get("nodes"):
+            entries = []
+            for n in cm["nodes"]:
+                st = n.get("statement", "")
+                # New format carries the capability name: "[能力] agent=<id> 【name】：..."
+                # Old format (no 【name】) still parses via the optional group.
+                m = re.match(r"\[能力\]\s*agent=([\w-]+)\s*(?:【([^】]+)】)?\s*[:：]\s*(.*)", st)
+                if not m or m.group(1) == agent_id:
+                    continue
+                label = "%s【%s】" % (m.group(1), m.group(2)) if m.group(2) else m.group(1)
+                is_new = False
+                created = str(n.get("createdAt") or "")
+                try:
+                    from datetime import datetime, timezone
+                    age_h = (datetime.now(timezone.utc)
+                             - datetime.strptime(created[:19], "%Y-%m-%dT%H:%M:%S")
+                               .replace(tzinfo=timezone.utc)).total_seconds() / 3600
+                    is_new = age_h <= 48
+                except Exception:
+                    pass
+                entries.append({"label": label, "entry": m.group(3).strip(),
+                                "is_new": is_new})
+            if entries:
+                blocks.append(_format_capability_map(entries))
+    except Exception:
+        pass
+
+    # Static self-cognition: the capability boundary is DYNAMIC — the agent can
+    # extend it (write a script, learn, forge a skill), it is not a fixed list
+    # of available tools. This is the belief that turns "no tool → can't" into
+    # "no tool → I'll make a way". Always injected, not tied to any tool call.
+    blocks.append(
+        "自我认知（能力边界）:\n"
+        "- [自我认知] 能力边界是动态的：工具做不到时，我可以自己写脚本、沉淀技能、学新知识，而不是只能报告做不到。"
+    )
+
+    text = "\n\n".join(blocks)
+    _USER_MODEL_CACHE[agent_id] = (text, now)
+    return text
+
+
+def _pack_injection_hook(**kwargs) -> dict | None:
+    """pre_llm_call hook: inject the active profile's current Pack verbatim,
+    plus a LIVE user-model projection of the shared graph.
+
+    Fires once per turn. Returns a dict with the ``context`` key so Hermes
+    appends it to that turn's user message (ephemeral; never stored).
+
+    The Pack is the nightly-compiled profile contract (static until 23:00).
+    The <user-model> block is compiled LIVE on every turn from active
+    shared:core user knowledge (user_fact / preference / goal), so a rule the
+    user states once is picked up by the next new session within seconds --
+    it does not wait for pack-compiler. This is what makes cross-session
+    memory "just work" (goal spec A).
+
+    Backend nightly agents (weaver/maintainer/pack) are skipped -- their
+    context comes from the mjs packet prompts, not a frontend profile Pack.
+    Fails soft: any error -> no injection, the turn proceeds unchanged.
+    """
+    if _backend_role_enabled():
+        return None
+    try:
+        agent_id = _active_agent_id()
+        parts: list[str] = []
+
+        # Execution discipline FIRST so the agent sees it before anything else.
+        parts.append(
+            '<execution-discipline trust="system">\n'
+            "高效执行纪律（硬约束）：\n"
+            "1. 同一实现路径重试上限 2 次：换参数重试同一读取/搜索仍禁止（那是空转）；但\"换实现路径\"不是空转，是完成任务的正道。\n"
+            "2. 查询后直接给结论 + 数据边界；绝不反问用户\"是否需要/要不要继续/要不要刷新\"。\n"
+            "3. 同一失败不重复重试；先确认参数再一次到位。\n"
+            "4. 按消息来源选工具：QQ 消息只用 qq_*，微信只用 wechat_*，Telegram 只用 telegram_*，绝不跨来源混用。\n"
+            "5. 按任务类型选工具：浏览器任务只用 bb_*/browser_*（不用 terminal/file/read_file 探索）；归档任务用对应归档工具；文档任务用 docs_*；先确认任务类型再一步到位。\n"
+            "6. 工具受限 ≠ 任务不可能：同一路径连续失败 2 次且无新证据时，不是放弃，而是扩展——"
+            "用 terminal 写脚本/调 CLI 直接实现；或 capability_audit 记缺口 + skill_create_light 沉淀可复用技能；"
+            "或 world_sense 学新知识再继续。扩展实现不算空转、不占重试上限（最多尝试 2 条扩展路径）。"
+            "技能入库前必须自验（实际跑一次核对输出），自验不过的流程不得写成\"可靠技能\"。"
+            "绝不因\"没有现成工具\"就报告干不了——那是把任务转嫁给用户。\n"
+            "7. 接任务先扫下方能力地图：索引里认出门路（哪个能力对得上当前任务）后，用 graph_query 搜能力名拉详情"
+            "（资源/复用提示全在里面），按详情取用，不重造；"
+            "取用后随手 capability_touch 记一次（一行调用），让系统知道哪些能力真有用。\n"
+            "8. 任务中撞到\"这事以后还会用到/别的任务也能用\"的需求时，随手 demand_record 丢一条瘦信号"
+            "（一句话 need + 可选 context 指针），然后继续干活——建造是夜间后台的事，前台绝不搭框架。"
+            "已建能力不好用/不符合预期时同样丢一条（need 里点名是哪个能力、哪里不对劲）——"
+            "这是系统越用越好的改进回路，不只是报缺口。"
+            "用户明确说想改什么/想要什么时，立即丢一条（need 以\"用户直提：\"开头）——这是最高优先级信号。\n"
+            "</execution-discipline>"
+        )
+
+        pack = _current_pack_content(agent_id)
+        content = str(pack.get("content") or "").strip()
+        if content:
+            parts.append(
+                '<agent-context-pack agent="%s" trust="system">\n%s\n</agent-context-pack>'
+                % (agent_id, content)
+            )
+
+        um = _user_model_projection(agent_id)
+        if um:
+            parts.append(
+                '<user-model agent="%s" trust="system">\n%s\n</user-model>'
+                % (agent_id, um)
+            )
+
+        if not parts:
+            return None
+        return {"context": "\n\n".join(parts)}
+    except Exception:
+        return None
+
+
+# Backend-role gate: graph write/resolve tools must be visible ONLY to the
+# nightly backend agents (weaver/validator), never to frontend sessions.
+def _backend_role_enabled() -> bool:
+    role = os.environ.get("HERMES_AGENT_ROLE", "").strip().lower()
+    return role in ("network_weaver", "network_validator", "weaver", "validator")
+
+
+def register(ctx) -> None:
+    """Register the graph read/write tools into the ``graph`` toolset and the
+    per-turn Pack-injection hook.
+
+    Toolset is registry-derived, so ``get_toolset("graph")`` picks the tools
+    up without touching ``toolsets.py``.
+    """
+    # Backend-role gate: graph maintenance/write tools are visible ONLY to the
+    # nightly backend agents (weaver/validator), never to frontend sessions.
+    # Frontend keeps only read + user-correction tools (query/status/feedback/
+    # report_error/write_knowledge). This keeps the frontend tool surface small.
+    backend_gate = {"check_fn": _backend_role_enabled}
+    ctx.register_tool(
+        name="graph_query",
+        toolset="graph",
+        schema=GRAPH_QUERY_SCHEMA,
+        handler=_handle_graph_query,
+        description=GRAPH_QUERY_SCHEMA["description"],
+        emoji="\U0001F50D",  # 🔍
+    )
+    ctx.register_tool(
+        name="graph_status",
+        toolset="graph",
+        schema=GRAPH_STATUS_SCHEMA,
+        handler=_handle_graph_status,
+        description=GRAPH_STATUS_SCHEMA["description"],
+        emoji="\U0001F4CA",  # 📊
+    )
+    ctx.register_tool(
+        name="graph_embedding_status",
+        toolset="graph",
+        schema=GRAPH_EMBEDDING_STATUS_SCHEMA,
+        handler=_handle_graph_embedding_status,
+        description=GRAPH_EMBEDDING_STATUS_SCHEMA["description"],
+        emoji="\U0001F9EA",  # 🧪
+    )
+    ctx.register_tool(
+        name="graph_embedding_index",
+        toolset="graph",
+        schema=GRAPH_EMBEDDING_INDEX_SCHEMA,
+        handler=_handle_graph_embedding_index,
+        description=GRAPH_EMBEDDING_INDEX_SCHEMA["description"],
+        emoji="\U0001F504",  # 🔄
+        **backend_gate,  # semantic-index maintenance is backend-only
+    )
+    ctx.register_tool(
+        name="graph_extraction_policies",
+        toolset="graph",
+        schema=GRAPH_EXTRACTION_POLICIES_SCHEMA,
+        handler=_handle_graph_extraction_policies,
+        description=GRAPH_EXTRACTION_POLICIES_SCHEMA["description"],
+        emoji="\U0001F4CB",  # 📋
+        **backend_gate,  # extraction-policy review is backend-only
+    )
+    ctx.register_tool(
+        name="graph_submit_feedback",
+        toolset="graph",
+        schema=GRAPH_SUBMIT_FEEDBACK_SCHEMA,
+        handler=_handle_graph_submit_feedback,
+        description=GRAPH_SUBMIT_FEEDBACK_SCHEMA["description"],
+        emoji="\U0001F4E4",  # 📤
+    )
+    ctx.register_tool(
+        name="graph_report_error",
+        toolset="graph",
+        schema=GRAPH_REPORT_ERROR_SCHEMA,
+        handler=_handle_graph_report_error,
+        description=GRAPH_REPORT_ERROR_SCHEMA["description"],
+        emoji="⚠️",  # ⚠️
+    )
+    # Backend-role write surface: weaver/validator only (nightly backend
+    # agents set HERMES_AGENT_ROLE; frontend sessions never see these tools).
+    ctx.register_tool(
+        name="graph_list_open_feedback",
+        toolset="graph",
+        schema=GRAPH_LIST_OPEN_FEEDBACK_SCHEMA,
+        handler=_handle_graph_list_open_feedback,
+        description=GRAPH_LIST_OPEN_FEEDBACK_SCHEMA["description"],
+        emoji="\U0001F4EC",  # 📬
+        **backend_gate,
+    )
+    ctx.register_tool(
+        name="graph_resolve_feedback",
+        toolset="graph",
+        schema=GRAPH_RESOLVE_FEEDBACK_SCHEMA,
+        handler=_handle_graph_resolve_feedback,
+        description=GRAPH_RESOLVE_FEEDBACK_SCHEMA["description"],
+        emoji="\u2705",  # ✅
+        **backend_gate,
+    )
+    ctx.register_tool(
+        name="graph_record_extraction_policy",
+        toolset="graph",
+        schema=GRAPH_RECORD_EXTRACTION_POLICY_SCHEMA,
+        handler=_handle_graph_record_extraction_policy,
+        description=GRAPH_RECORD_EXTRACTION_POLICY_SCHEMA["description"],
+        emoji="\U0001F4CC",  # 📌
+        **backend_gate,
+    )
+    ctx.register_tool(
+        name="graph_consolidate_policies",
+        toolset="graph",
+        schema=GRAPH_CONSOLIDATE_POLICIES_SCHEMA,
+        handler=_handle_graph_consolidate_policies,
+        description=GRAPH_CONSOLIDATE_POLICIES_SCHEMA["description"],
+        emoji="\U0001F9F9",  # 🧹
+        **backend_gate,
+    )
+    ctx.register_tool(
+        name="context_compiler_publish",
+        toolset="graph",
+        schema=CONTEXT_COMPILER_PUBLISH_SCHEMA,
+        handler=_handle_context_compiler_publish,
+        description=CONTEXT_COMPILER_PUBLISH_SCHEMA["description"],
+        emoji="\U0001F4E6",  # 📦
+        **backend_gate,
+    )
+    ctx.register_tool(
+        name="graph_review_pack",
+        toolset="graph",
+        schema=GRAPH_REVIEW_PACK_SCHEMA,
+        handler=_handle_graph_review_pack,
+        description=GRAPH_REVIEW_PACK_SCHEMA["description"],
+        emoji="\U0001F9E9",  # 🧩
+        **backend_gate,
+    )
+    ctx.register_tool(
+        name="graph_write_knowledge",
+        toolset="graph",
+        schema=GRAPH_WRITE_KNOWLEDGE_SCHEMA,
+        handler=_handle_graph_write_knowledge,
+        description=GRAPH_WRITE_KNOWLEDGE_SCHEMA["description"],
+        emoji="\U0001F4DD",  # 📝
+    )
+    # Per-turn current-Pack injection (OpenClaw currentGraphRecall equivalent).
+    try:
+        ctx.register_hook("pre_llm_call", _pack_injection_hook)
+    except Exception:
+        pass  # Hook surface unavailable on this host — injection degrades to none.

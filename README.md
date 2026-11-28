@@ -49,12 +49,12 @@ agent 就能干活；人不在的时候，它自己推进科研任务。为此�
 ## 仓库地图
 
 ```
-nightshift/                        ⭐ 可运行的迁移包：夜班自主研究管线（clean-room 参考实现）
-  nightshift/                      Python 包本体（纯标准库，pip 零依赖）
-  config.example.yaml              配置文件模板
-  prompts/                         交接契约 + 工人人设
-  examples/                        最小可跑示例
-  README.md                        快速开始：拉下来配上你的 agent runtime 就能用
+⭐ 四个可运行迁移包（纯标准库零依赖，拉下来就能用）：
+
+nightshift/                        夜班自主研究管线：选单元→派工人→交接门控→状态推进
+fedgraph/                          联邦知识图谱：sqlite 单库多 namespace + 注入装配 + 纠错闭环
+lifecycles/                        记忆生命周期：收割(零成本)→蒸馏(一次调用)→清理(纯清扫)，独立水位线
+selfmod/                           自进化安全框架：边界白名单+强制备份+契约自检+失败自动回滚+防自毁
 
 docs/
   00-system-overview.md            全局架构总览（新写：整个系统怎么咬合）
@@ -72,17 +72,24 @@ personas/                          人格契约原文（SOUL.md 系列）
 artifacts/
   cron-jobs.sanitized.json         67 个生产 cron 岗的完整标本（脱敏）
   growth-ledger-excerpt.md         成长日志节选：一个 agent 系统的自我发展台账
-  original-scripts/                原始生产脚本标本（脱敏，考古用不是可运行代码）
+  original-scripts/                原始生产脚本标本（20 个/10062 行，脱敏考古用）
+  original-plugins/                居民插件群标本（25 个插件完整源码+深度索引）
 
 RETROSPECTIVE.md                   复盘：什么有效、什么是过度工程、给后来者的教训
 ```
 
 ## 想用而不只是看？
 
-**`nightshift/` 是为你准备的**——把整套夜班自主研究管线提炼成了无状态、
-零依赖、runtime 无关的 Python 包。配上你的 CLI agent（claude code / codex / aider），
-你的机器就能在你睡觉时推进科研课题：选单元→派工人→交接门控→状态推进，
-全程文件驱动，任何一层死掉下一个 tick 自动接续。详见 `nightshift/README.md`。
+四个包各自独立、可单独使用、也可组合成完整系统：
+
+| 你要什么 | 拿哪个 |
+|---|---|
+| 睡觉时让 agent 推进科研课题 | `nightshift/` |
+| 给你的 agent 系统加长期记忆与知识治理 | `fedgraph/` + `lifecycles/` |
+| 让 agent 能安全修改自身框架（防自毁） | `selfmod/` |
+| 偷设计思想 | `docs/` + `artifacts/original-plugins/` 的深度索引 |
+
+全部纯标准库零依赖，runtime 无关——工人可以是 claude code / codex / aider / 任何 CLI agent。
 
 ## 三分钟速览：最值得关注的三样东西
 

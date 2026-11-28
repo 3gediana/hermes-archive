@@ -1,0 +1,18 @@
+{
+  "id": "hermes-resident-profiles",
+  "name": "Hermes Resident Domain Profiles",
+  "description": "Hermes-native resident network metadata. Legacy OpenClaw manifest retained only as an audit artifact and is not loaded.",
+  "version": "0.1.0",
+  "framework": "hermes",
+  "activation": { "onStartup": false, "owner": "hermes-cron" },
+  "activeEntrypoints": {
+    "sessionBridge": "<DATA_ROOT>",
+    "nightlyCycle": "<DATA_ROOT>",
+    "weaver": "<DATA_ROOT>",
+    "graphInjection": "<DATA_ROOT>"
+  },
+  "legacyArtifacts": {
+    "openclawManifest": "<DATA_ROOT>",
+    "openclawPackageMetadata": "not-loaded"
+  }
+}

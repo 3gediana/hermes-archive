@@ -1,0 +1,18 @@
+name: resident-capability
+version: 1.1.0
+description: "Capability audit, demand/insight recording, maxim distillation, and lightweight skill creation."
+author: system-integration
+kind: standalone
+provides_tools:
+  - demand_record
+  - capability_audit
+  - capability_gap_report
+  - capability_touch
+  - capability_register
+  - skill_create_light
+  - insight_record
+  - maxim_commit
+contract:
+  toolsets:
+    capability: all-profiles
+    capability-build: backend-only

@@ -1,0 +1,36 @@
+name: resident-browser-bridge
+version: 1.5.3
+kind: standalone
+description: >
+  Drives the user's real logged-in Chrome, LocalBridge-first: each tool delegates
+  to the canonical CLI (<USER_HOME>\.agents\skills\browser-bridge\bb.py --json,
+  BB_SESSION=hermes) which talks to the user's own bridge (127.0.0.1:10186 plus an
+  unpacked MV3 extension already loaded in their real Chrome profile), so this
+  plugin stays a thin adapter over a single source of truth. No tab groups, no
+  per-tab authorization: any open tab is operable. Address elements the way the
+  user points at them: visible text or form label first (visible = clickable),
+  with CSS selectors or @eN refs as the fallback. Navigation never replaces or
+  focuses the tab the user is reading (background tabs by default; activate is an
+  explicit opt-in), and only owned tabs are reused or closed. When the CLI is
+  missing or the call itself fails, the tools use the legacy Kimi WebBridge
+  daemon (http://127.0.0.1:10086) as a fallback; the v0.2 text/label interaction
+  actions need the LocalBridge path. The surface is seven tools, one per job, and
+  each picks its operation with an `action` argument: bb_browser (status, headless
+  start/stop/status, cookie sync), bb_tabs (list/select/close/close_owned),
+  bb_page (snapshot/find), bb_act (click/type/fill/press/hover/check/uncheck/
+  select/date/form/wait/eval), bb_capture (screenshot/pdf), bb_navigate and
+  bb_cdp. Two Chromes can be attached at once: every page tool takes an optional
+  browser (visible default, or headless), and the headless one (no window) shares
+  the visible browser's logins through a CDP cookie sync.
+provides_tools:
+  - bb_browser
+  - bb_navigate
+  - bb_tabs
+  - bb_page
+  - bb_act
+  - bb_capture
+  - bb_cdp
+
+contract:
+  toolsets:
+    browser-bridge: all-profiles

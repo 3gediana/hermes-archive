@@ -1,0 +1,16 @@
+name: video-context
+version: 0.1.0
+kind: standalone
+description: >
+  video_watch attaches the video ITSELF (local file or http/https direct link)
+  to the calling model's context as a multimodal part, so a natively
+  video-capable model (e.g. stepfun/step-5-preview, MiMo) watches the footage
+  with its own input — never a backend model watching on its behalf. The tool
+  registers only when the default model declares supports_video in the
+  data-root config.yaml; models without the capability never see it.
+provides_tools:
+  - video_watch
+
+contract:
+  toolsets:
+    video-context: all-profiles

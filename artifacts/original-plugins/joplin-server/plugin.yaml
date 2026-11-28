@@ -1,0 +1,8 @@
+name: joplin-server
+version: 1.0.0
+kind: standalone
+description: >
+  Joplin Server 生命周期插件：随 Hermes Gateway 同生共死。
+  Gateway 启动时拉起 node dist/index.js（监听 80，SQLite 数据），
+  Gateway 退出时通过 Job Object 强杀子进程，确保无残留。
+provides_tools: []

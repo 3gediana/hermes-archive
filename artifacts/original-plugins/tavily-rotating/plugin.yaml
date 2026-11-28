@@ -1,0 +1,6 @@
+name: tavily-rotating
+version: 1.0.0
+description: "Web search/extract provider backed by the rotating Tavily API-key pool. Shares the keys.txt and .tavily-state.json quota ledger with the OpenClaw tavily-rotating plugin (round-robin keys, 401/403 exhaustion, 60s cooldown, 990/month soft limit)."
+author: migration-poc
+kind: backend
+provides: web-provider

@@ -1,0 +1,6 @@
+name: cache-fingerprint
+kind: standalone
+version: 1.0.0
+description: Privacy-preserving request structure fingerprints for Aether prompt-cache diagnostics
+hooks:
+  - pre_api_request

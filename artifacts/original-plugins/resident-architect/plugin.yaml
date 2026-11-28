@@ -1,0 +1,15 @@
+name: resident-architect
+version: 1.0.0
+description: "Guarded framework architecture and change tools."
+author: system-integration
+kind: standalone
+provides_tools:
+  - arch_map
+  - arch_assess
+  - arch_learn
+  - arch_change
+  - arch_rollback
+contract:
+  toolsets:
+    architect: all-profiles
+    architect-build: backend-only

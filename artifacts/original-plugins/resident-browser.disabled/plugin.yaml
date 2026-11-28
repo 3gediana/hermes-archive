@@ -1,0 +1,17 @@
+name: resident-browser
+version: 1.0.0
+description: "Resident browser adapter — drives the user's REAL logged-in Chrome (profile 'chrome') through the OpenClaw extension channel, exactly like the original operator's opencode-browser MCP. Every tool shells out to the OpenClaw browser CLI (node openclaw.mjs browser <cmd> --browser-profile chrome --json --timeout <ms>). Registered under toolset 'browser-live'; the 6 tool names shared with Hermes built-in browser tools (navigate/snapshot/click/type/press/console) are registered with override=True so the adapter wins when 'browser-live' is enabled."
+author: migration-poc
+kind: standalone
+provides_tools:
+  - browser_launch
+  - browser_tabs
+  - browser_snapshot
+  - browser_navigate
+  - browser_click
+  - browser_type
+  - browser_press
+  - browser_fill
+  - browser_evaluate
+  - browser_wait
+  - browser_console

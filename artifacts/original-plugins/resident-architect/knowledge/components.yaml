@@ -1,0 +1,204 @@
+# Hermes 框架组件心智模型（机器可读）
+# 每条组件卡片：是什么 / 怎么咬合 / 改动的连带影响 / 脆弱点 / 备份要求
+# 数据源：2026-08-14 源码实测（hermes-agent 0.20 + hermes-data 插件）
+# 维护：框架机制变更时由 agent 经 arch_change 更新本文件
+components:
+  - id: soul_md
+    name: SOUL.md（agent 角色契约）
+    path: "<DATA_ROOT>{agent}\\SOUL.md"
+    what: >
+      该 agent 的角色定位、P0 红线、P1 规范、工具使用规则。
+      组装进系统提示 stable 层第 1 槽（system_prompt.py:189-201 经 load_soul_md）。
+    change_effect: >
+      改 agent 行为 = 改这里。系统提示每会话构建一次并缓存，
+      改动只对新会话生效（已开会话不重建，除非 context compression 触发）。
+    coupled: [system_prompt_stable层, prompt_cache, 该agent全部新会话行为]
+    fragility: high
+    fragility_note: 改崩 = agent 人格/红线损坏；删 P0 红线 = 失去安全约束
+    backup: required
+  - id: config_yaml
+    name: config.yaml（profile 配置）
+    path: "<DATA_ROOT>{agent}\\config.yaml"
+    what: >
+      模型选择、platform_toolsets（工具可见性）、plugins.enabled（插件 opt-in 加载）、
+      memory 开关、platforms 通道配置。
+    change_effect: >
+      改工具可见性 = 改 platform_toolsets；启用新插件 = 改 plugins.enabled。
+      按 (path,mtime,size) 缓存，改动下次解析即生效，无需重启 gateway。
+      但已存在会话的 agent.tools 是快照：新工具对已缓存会话不可见，新会话才出现。
+    coupled: [工具面快照, 插件加载, 模型配置]
+    fragility: high
+    fragility_note: yaml 语法错 = 该 profile 配置解析失败；误删 toolset = agent 丢工具
+    backup: required
+  - id: plugins
+    name: 插件（<DATA_ROOT>
+    aliases: [resident-architect, framework-builder, 架构师插件]
+    path: "<DATA_ROOT>"
+    what: >
+      register(ctx) 注册工具/hook/技能进全局 registry。opt-in 加载：
+      必须在 config.yaml plugins.enabled 列出才加载。discover_plugins(force=True)
+      可无重启重扫（清空注册表重建），但已缓存会话工具快照不变。
+    change_effect: 改插件代码 = 改所有启用该插件的 profile 的工具行为；force 重扫或重启后生效
+    coupled: [全局工具registry, 全部profile的plugins.enabled, pre_llm_call注入链]
+    fragility: high
+    fragility_note: 语法错误 = 插件加载失败（其工具全部消失）；hook 抛异常被隔离但注入缺失
+    backup: required
+  # 2026-10-12 builder 新增卡片：resident-profiles 的 session-source.mjs 是 weaver
+  # packet 打包器，其文本块/isError 加工逻辑曾让「每窗全文回源」成为固定成本。
+  # 卡片存在的原因：这层代码没有独立组件名，改动容易漏记。
+  - id: session_packet_builder
+    name: session packet 打包器（resident-profiles/scripts/session-source.mjs）
+    aliases: [session-source, packet builder, weaver packet]
+    path: "<DATA_ROOT>"
+    what: >
+      把 Hermes 会话 JSONL 压成确定性 packet 供 weaver 编织。关键约束（2026-10-12
+      修复后）：text/thinking 块正文必须两键都读（Hermes 写 value 键，少数旧存档写
+      text 键，只读一个键会让正文在 packet 里被置空）；isError 只透传源侧显式错误
+      （record.isError / message.isError / message.stopReason / toolResult.isError），
+      不得用关键词正则匹配 eventText——eventText 会把 toolCall 的 arguments 序列化
+      进文本，正常词汇（无效/失败/拒绝）会被误判为错误。关键词降级为 errorSignalHint。
+    change_effect: 改打包逻辑 = 改所有 weaver 窗口看到的证据面；文本块保真后 weaver 不必每窗全文回源
+    coupled: [session-weaver.mjs, backend-runner-hermes.mjs, weaver 指令模板, 速查表坑位]
+    fragility: high
+    fragility_note: >
+      读错键不抛异常，只是静默置空（最难发现的一类失真）；ERROR_SIGNAL 误判同样静默。
+      验证方式必须是对比 packet 与源 JSONL 逐事件一致，不能只看脚本能跑。
+    backup: required
+  - id: injection_hook
+    name: pre_llm_call 注入（resident-graph._pack_injection_hook）
+    path: "<DATA_ROOT>"
+    what: >
+      每轮 LLM 调用前触发，append 语义（多插件全部按序调用），返回值 context 拼进
+      当前轮 user 消息 API 副本（ephemeral 不落盘、不进系统提示、不破 prompt cache）。
+      现有三段：execution-discipline（硬编码8条纪律）→ agent-context-pack → user-model
+      （用户画像+自我模型+世界话题+能力地图）。60s TTL 缓存，fails soft。
+      Context Pack 的 contextCheck 以每个角色最终可见的正式节点/边源视图生成稳定指纹，
+      仅在正式源视图变化、角色配置变化、首次有正式源、过期、预算或来源完整性异常时触发；
+      无 current Pack 且没有正式源时保留 fallback，不重复启动编译，并返回 auditReason。
+    change_effect: >
+      改注入内容 = 改所有前台 agent 每一轮的认知上下文；Pack 触发指纹只影响后台编译频率，
+      不改变已绑定会话的 Pack 版本。
+    coupled: [图谱private:agent层, 全部前台agent每轮token消耗, prompt_cache, pack-compiler]
+    fragility: high
+    fragility_note: 注入无界膨胀 = 每轮 token 浪费；写死指令 = 所有 agent 被硬约束
+    backup: required
+  - id: custom_tools
+    name: 按需工具（profile 私有或 custom-tools 共享）
+    aliases: [custom-tools, 按需工具, 自用工具]
+    path: "<DATA_ROOT>"
+    what: >
+      profile 私有脚本/skill 或全局 custom-tools/*.py 的显式调用工具。默认不进入前台工具面，
+      不改 SOUL/注入；private 只服务 owner agent，shared 才能放全局 custom-tools 并列出实际复用方。
+      通过 terminal/skill/能力地图按需运行，适合把重复操作沉淀成真正可执行的工具，
+      而不必把需求压缩成文字技能或申请共享插件。
+    change_effect: >
+      改工具文件只影响下一次显式调用；必须实际跑 --help/冒烟测试，
+      再用 capability_register 登记 owner、scope、资源路径和复用方式。
+    coupled: [能力地图, 对应 profile skills, terminal 按需调用]
+    fragility: low
+    fragility_note: 工具本身不应改共享默认行为；需要加入默认 toolset、注入、SOUL 或 cron 时应升级风险等级
+    backup: required
+  - id: graph
+    name: 图谱 federated-graph.sqlite（唯一长期认知源）
+    path: "<DATA_ROOT>"
+    what: >
+      namespace：shared:core（共享用户模型）/ private:agent（所有 agent 共享的自我层，
+      跨 agent 能力注册在这，用 statement 前缀区分归属）/ private:social|docs|operator
+      （领域私有）。graph_write.js 白名单写不进 private:agent，且默认写隔离测试库
+      （GRAPH_WRITE_DB 未设时）；写 private:agent 的正规做法是插件内直连 SQLite
+      （capability/world-sense 先例），直连必须自带幂等去重（graph_write.js 的去重被绕过）。
+      落库路由（2026-10-10 复验）：_call_write(payload, production=) 两分支写死目标库，
+      production=True=生产库、False=隔离副本；weaver 两个写入口
+      （graph_write_knowledge / graph_record_extraction_policy）已补 production=True，
+      夜间编织知识不再静默沉底隔离副本。
+    change_effect: 写图谱 = 影响下轮注入内容（60s TTL）；写错 namespace = 无人读到
+    coupled: [pre_llm_call注入, 夜间weaver提炼, graph-governance治理]
+    fragility: high
+    fragility_note: 无去重直连写 = 节点腐烂挤爆注入；误写 shared:core = 污染用户模型
+    backup: forbidden_direct_edit
+  - id: skills
+    name: skills 技能库（profile 私有）
+    path: "<DATA_ROOT>{agent}\\skills\\"
+    what: >
+      SKILL.md + 可选 scripts/。prompt_builder 扫描注入系统提示 volatile 层
+      （有 LRU+磁盘快照缓存）。skill_manage 是完整注册工具（create/edit/patch/delete，
+      linter 建议性）。跨 profile 共享不直接读别人 skills，走图谱 private:agent。
+    change_effect: 加技能 = 该 profile 系统提示索引变长；技能按需加载，空闲零成本
+    coupled: [系统提示volatile层, prompt_builder快照缓存]
+    fragility: low
+    backup: recommended
+  - id: cron
+    name: cron 调度（per-profile jobs.json）
+    path: "<DATA_ROOT>；<DATA_ROOT>{agent}\\cron\\jobs.json"
+    what: >
+      multiplex ticker 逐 profile 轮询各自 jobs.json。no_agent=true 直接 subprocess
+      跑脚本（无 LLM）。子进程 env 被 sanitize（API key 清空），脚本需自 _load_secrets()。
+      脚本必须在对应 HERMES_HOME/scripts 内（containment 双闸门，拒绝绝对路径/穿越）。
+    change_effect: 加 job = 新定时行为；改 schedule 立即按新频率跑
+    coupled: [scripts目录containment, env sanitize, 投递通道]
+    fragility: medium
+    fragility_note: jobs.json 语法错 = 该 profile 全部 cron 停摆；高频 job = token/资源浪费
+    backup: required
+  - id: scripts
+    name: 脚本目录
+    path: "<DATA_ROOT>；<DATA_ROOT>{agent}\\scripts\\"
+    what: >
+      agent 施工能力载体：自己写脚本 + cron 调度。标准范式：_load_secrets() 读 secrets.env。
+      2026-10-10 新增两个只读巡检脚本（builder 建，均已实跑）：
+      tool-surface-reconcile.py（工具面声明-实现对账，三层判据，--agent/--all/--json）；
+      session-injection-audit.py（模板注入型运行的契约层不执行签名检测，
+      ZERO_EXEC / NO_CLOSURE 两类，已被 cron-status-summary.py 的 07:00 日报附报消费）。
+    change_effect: 被 cron 引用的脚本改崩 = 对应定时任务失败
+    coupled: [cron jobs.json]
+    fragility: medium
+    backup: recommended
+  - id: gateway
+    name: gateway / multiplex（单进程多 profile）
+    path: "<DATA_ROOT>"
+    what: >
+      python -m gateway.run 启动，HERMES_HOME=<DATA_ROOT>。multiplex 单进程内
+      用 ContextVar 切 profile（config/skills/SOUL/sessions/cron 全隔离）。
+      HERMES_AGENT_ROLE 是插件/脚本侧约定（框架源码无此变量），=network_weaver/validator
+      时后台工具可见、跳过前台注入；dispatch spawn 子 agent 时 pop 掉它防权限泄漏。
+    change_effect: 源码区，禁止自我改造
+    coupled: [全部profile运行时]
+    fragility: forbidden
+    backup: forbidden_direct_edit
+  - id: secrets
+    name: 凭据
+    path: "<DATA_ROOT>；Notion 密码库"
+    what: API key 等。cron 子进程 env 被清空，脚本自 _load_secrets()。红线：不暴露、不改写
+    change_effect: 禁止改动/读取外泄
+    coupled: [全部外部API调用]
+    fragility: forbidden
+    backup: forbidden_direct_edit
+  - id: corpus
+    name: 原句语料库
+    path: "<DATA_ROOT>"
+    what: >
+      用户微信/QQ 原句（is_sent=1 / sender_qq=self），按会话分组 verbatim 保留，
+      只最小正则化清语音错字+凭据脱敏，不凝练不改写。INDEX.md 是取用入口。
+      由 corpus-build.py 每日 cron 构建（后台静默）。
+    change_effect: 语料是纯新增产物，改动无连带风险；docs 写用户口吻内容的风格原料（吸收语气/立场/表达方式，非摘抄库）
+    coupled: [corpus-build cron job, docs口吻写作, capability注册项]
+    fragility: low
+    backup: not_needed
+  - id: dispatch
+    name: resident-dispatch（跨 agent 委派）
+    path: "<DATA_ROOT>"
+    what: >
+      Main→Resident 一跳委派：写临时 task 文件 + 数据根 scripts/hermes-oneshot-file.py spawn 目标
+      profile（HERMES_HOME/HERMES_PROFILE 切换），固定 JSON handoff，并在任务中明确私有资源隔离。
+      跨域任务由 Main 用同一 correlation_id 分别派发后汇总；agent 间日常信息流通走图谱+能力地图。
+    change_effect: 改它 = 改全部委派链路
+    coupled: [全部resident profile]
+    fragility: high
+    backup: required
+
+effect_rules:
+  - "config.yaml：mtime 变化即重读，无需重启；但已缓存会话的 agent.tools 快照不变，新会话才见新工具"
+  - "SOUL.md：系统提示每会话构建一次，改动对新会话生效"
+  - "插件代码：discover_plugins(force=True) 或重启后生效；已缓存会话快照不变"
+  - "图谱写入：下轮注入生效（user-model 60s TTL，pack 600s TTL）"
+  - "pre_llm_call 注入：只进当轮 user 消息 API 副本，永不进系统提示，不破 prompt cache"
+  - "cron jobs.json：调度器按周期重读；脚本必须在对应 HERMES_HOME/scripts 内"

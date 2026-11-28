@@ -1,0 +1,28 @@
+{
+  "name": "@sans/hermes-resident-profiles",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/verify-tool-contract.mjs",
+    "formalize:historical": "node scripts/formalize-historical-layer.mjs",
+    "verify:context-packs": "node scripts/verify-context-pack-integrity.mjs",
+    "test:node": "node --test dist/*.test.js",
+    "test:python": "<DATA_ROOT> python/test_docs_tool.py && <DATA_ROOT> <DATA_ROOT>",
+    "test": "npm run build && npm run test:node && npm run test:python"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  },
+  "peerDependencies": {
+    "@hermes/plugin-sdk": "*"
+  },
+  "hermes": {
+    "extensions": ["./dist/index.js"],
+    "compat": {
+      "runtime": "hermes",
+      "minRuntime": "2026.08"
+    }
+  }
+}

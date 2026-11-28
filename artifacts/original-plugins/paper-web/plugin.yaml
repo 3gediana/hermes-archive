@@ -1,0 +1,23 @@
+name: paper-web
+version: 0.1.0
+kind: standalone
+description: >
+  论文阅读室生命周期插件：随 Hermes Gateway 同生共死。
+  Gateway 启动时拉起 services/paper-web/server.py（FastAPI，监听 127.0.0.1:15790），
+  提供《论文精读》笔记本的网页阅读、选中问 AI、阅读行为采集与双知识图谱。
+  子进程加入 Job Object（KILL_ON_JOB_CLOSE），Gateway 退出时自动回收；
+  心跳线程幂等自愈。
+provides_tools:
+  - paper_room
+contract:
+  toolsets:
+    paper: all-profiles
+optional_env:
+  - HERMES_PAPERWEB_PORT
+  - HERMES_PAPERWEB_PYTHON
+  - HERMES_PAPERWEB_DATA
+  - HERMES_PAPERWEB_JOPLIN_DB
+tags:
+  - reading-room
+  - paper-notes
+  - web

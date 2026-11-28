@@ -1,0 +1,164 @@
+{
+  "schema": "hermes-resident-runtime/v1",
+  "framework": "hermes",
+  "runtime": {
+    "dataRoot": "<DATA_ROOT>",
+    "stateRoot": "<DATA_ROOT>",
+    "runner": "hermes-oneshot",
+    "configSource": "<DATA_ROOT>",
+    "activeEntrypoints": {
+      "sessionBridge": "<DATA_ROOT>",
+      "nightlyCycle": "<DATA_ROOT>",
+      "weaver": "<DATA_ROOT>",
+      "graphInjection": "<DATA_ROOT>"
+    },
+    "compatibility": {
+      "residentProfilesSource": "<DATA_ROOT>",
+      "legacyOpenClawManifest": "not-loaded",
+      "legacyOpenClawRuntime": "not-loaded"
+    }
+  },
+  "agents": {
+    "defaults": {
+      "workspace": "<DATA_ROOT>",
+      "memorySearch": {
+        "provider": "openai-compatible",
+        "model": "BAAI/bge-m3",
+        "remote": {
+          "baseUrl": "https://api.siliconflow.cn/v1",
+          "apiKey": "<REDACTED>"
+        }
+      }
+    },
+    "list": [
+      {
+        "id": "main",
+        "name": "Main Orchestrator",
+        "description": "Primary user-facing orchestrator; owns delegation, acceptance, and final delivery.",
+        "workspace": "<DATA_ROOT>",
+        "agentDir": "<DATA_ROOT>",
+        "tools": {
+          "allow": [
+            "graph_status",
+            "graph_query",
+            "graph_admin_query"
+          ]
+        }
+      },
+      {
+        "id": "social",
+        "name": "Social Resident",
+        "description": "Bounded social archive and relationship specialist.",
+        "workspace": "<DATA_ROOT>",
+        "agentDir": "<DATA_ROOT>",
+        "tools": {
+          "allow": [
+            "social_wechat",
+            "social_qq",
+            "social_telegram",
+            "social_media",
+            "graph_query"
+          ]
+        }
+      },
+      {
+        "id": "operator",
+        "name": "Operator Resident",
+        "description": "Bounded local device, desktop, browser, and paired-node specialist.",
+        "workspace": "<DATA_ROOT>",
+        "agentDir": "<DATA_ROOT>",
+        "tools": {
+          "allow": [
+            "operator_computer",
+            "operator_android_node",
+            "graph_query"
+          ]
+        }
+      },
+      {
+        "id": "docs",
+        "name": "Documents Resident",
+        "description": "Bounded document and specification specialist.",
+        "workspace": "<DATA_ROOT>",
+        "agentDir": "<DATA_ROOT>",
+        "tools": {
+          "allow": [
+            "docs_read",
+            "docs_fill_template",
+            "docs_inspect_template",
+            "graph_query"
+          ]
+        }
+      },
+      {
+        "id": "network_weaver",
+        "name": "Session Weaver",
+        "description": "Hermes backend role: extracts source-linked durable knowledge from eligible Hermes frontend sessions.",
+        "workspace": "<DATA_ROOT>",
+        "agentDir": "<DATA_ROOT>",
+        "tools": {
+          "allow": [
+            "graph_query",
+            "graph_write_session_knowledge",
+            "graph_write_session_relation",
+            "graph_record_extraction_policy",
+            "graph_list_open_feedback",
+            "graph_resolve_feedback"
+          ]
+        }
+      },
+      {
+        "id": "network_validator",
+        "name": "Network Maintainer and Pack Compiler",
+        "description": "Hermes backend role: maintains the formal graph and publishes role-specific Context Packs.",
+        "workspace": "<DATA_ROOT>",
+        "agentDir": "<DATA_ROOT>",
+        "tools": {
+          "allow": [
+            "graph_maintenance_packet",
+            "graph_maintain",
+            "context_compiler_check",
+            "context_compiler_source",
+            "context_compiler_publish"
+          ]
+        }
+      },
+      {
+        "id": "research",
+        "name": "Research Resident",
+        "description": "科研专员：持续学习与网络自生长方向的研究伙伴，领域图谱（论文关系/缺口/品味）的编织对象。",
+        "workspace": "<DATA_ROOT>",
+        "agentDir": "<DATA_ROOT>",
+        "tools": {
+          "allow": [
+            "graph_query",
+            "repr_analyze",
+            "topic_status",
+            "decision_log",
+            "model_capability",
+            "taste_record",
+            "debate",
+            "tool_inventory"
+          ]
+        }
+      }
+    ]
+  },
+  "plugins": {
+    "entries": {
+      "resident-profiles": {
+        "enabled": true,
+        "config": {
+          "stateRoot": "<DATA_ROOT>",
+          "legacyStateRoots": [],
+          "projectAccess": {},
+          "python": "<DATA_ROOT>",
+          "sessionWeaver": {
+            "enabled": true,
+            "activatedAt": "2026-08-09T08:22:00.987Z"
+          }
+        }
+      }
+    }
+  }
+}

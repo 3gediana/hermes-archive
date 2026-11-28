@@ -1,0 +1,11 @@
+name: qq-search
+version: 1.0.0
+description: "QQ chat archive search — thin adapter over the existing qq-archive query script (qq_query.py). Reuses the existing tool via subprocess; no query logic rewritten."
+author: migration-poc
+kind: standalone
+provides_tools:
+  - qq_search
+
+contract:
+  toolsets:
+    qq: all-profiles

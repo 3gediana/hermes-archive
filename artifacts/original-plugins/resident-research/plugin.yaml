@@ -1,0 +1,37 @@
+name: resident-research
+version: 0.2.0
+kind: standalone
+description: >
+  科研专员（research profile）的专属插件。两部分：
+  (1) 研究工具面——表征分析引擎（PCA 方差集中度/SVD 谱秩/CKA 跨表征重复度/线性探针）、
+  课题管理（文件就是状态）、决策台账（DECISIONS.md）、模型能力查询（rotator 活列表）、
+  文献/拒稿品味检索。计算 subprocess 外调到带 CUDA torch 的解释器（paths.RESEARCH_PYTHON），
+  gateway -I 隔离运行时不依赖 site-packages。
+  (2) 研究自动化管线的所有权（2026-10-25 用户拍板「和 hermes 同生共死」）——本插件声明并拥有
+  这条管线的调度面：插件内的任务清单是唯一来源，插件加载时只补缺失的 cron 任务
+  （不改不删已有的），research/_state/pipeline-jobs.json 是「哪些任务插件建的」账面，
+  retire 可整批退役；管线健康/现状两个工具进 research-pipeline 工具集（backend-only）。
+  脚本仍在 scripts/（hermes cron 要求 script 是 HERMES_HOME/scripts/ 下的文件）。
+provides_tools:
+  - repr_analyze
+  - topic_status
+  - decision_log
+  - model_capability
+  - taste_record
+  - debate
+  - roundtable
+  - research_pipeline_status
+  - research_pipeline_health
+contract:
+  toolsets:
+    research: research
+    research-pipeline: backend-only
+optional_env:
+  - INTEGRATION_RESEARCH_ROOT
+  - INTEGRATION_RESEARCH_PYTHON
+tags:
+  - research
+  - representation-analysis
+  - topic-management
+  - research-automation
+  - pipeline-ownership

@@ -1,0 +1,20 @@
+{
+ "distilled_fact_ids": [
+  "5fc1ded94f7699706908",
+  "e7144bf2f244366e1362",
+  "fdf41d0cfa2ec8f27691",
+  "2915d7f7962b5b71921e"
+ ],
+ "last_distill_iso": "2026-11-28T14:45:19Z",
+ "last_result": {
+  "batch_id": "2730709c358ed71b3d83",
+  "candidates": 6,
+  "selected_count": 5,
+  "written": {
+   "new": 6,
+   "total": 6,
+   "updated": 0
+  }
+ },
+ "updated_at": "2026-11-28T14:45:19Z"
+}

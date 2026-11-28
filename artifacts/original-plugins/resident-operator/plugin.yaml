@@ -1,0 +1,8 @@
+name: resident-operator
+version: 1.0.0
+description: "Resident operator tools — full surface, parity with OpenClaw's operator. operator_computer exposes all Computer Use subcommands (list_apps/get_app_state/click/perform_secondary_action/scroll/drag/type_text/press_key/set_value, interaction gated on prior get_app_state); operator_android_node exposes status/describe/invoke (invoke gated by deterministic status+declared-command preflight)."
+author: migration-poc
+kind: standalone
+provides_tools:
+  - operator_computer
+  - operator_android_node

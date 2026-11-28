@@ -1,0 +1,6 @@
+name: telegram-multiplex-approval
+version: 1.0.0
+description: "Profile-aware Telegram inline prompt authorization for multiplex gateways."
+author: Hermes local
+kind: standalone
+hooks: []

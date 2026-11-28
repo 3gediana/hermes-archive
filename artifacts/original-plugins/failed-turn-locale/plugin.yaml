@@ -1,0 +1,14 @@
+name: failed-turn-locale
+version: 1.0.0
+description: >-
+  把失败回合回执（turn_failure_copy 的三条硬编码英文提示：未处理/部分执行/
+  自动投递中断）接入 i18n：display.language=zh 的 profile，真实用户任务失败时
+  看到中文回执而不是英文残句。文案落在各 profile 的 locales/zh.yaml 覆盖层，
+  改文案不用动代码。无工具、无 hook——register 时做模块/类属性补丁。
+  框架源码区改动受 arch_change 禁区保护（留人工决策），本插件是提案
+  node-3bf015eb 在允许区（plugins/）内的实现通道。
+author: system-integration
+kind: standalone
+provides_tools: []
+contract:
+  toolsets: {}
