@@ -10,17 +10,15 @@ selfmod 包自身、备份库、契约定义文件永远不可修改，调用方
 """
 from __future__ import annotations
 
-import json
 import os
 import tempfile
-import uuid
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping
 
-from .backup import BackupError, BackupManager, Snapshot
-from .boundary import BoundaryDecision, BoundaryError, BoundaryPolicy, BoundaryRule
+from .backup import BackupManager, Snapshot
+from .boundary import BoundaryDecision, BoundaryPolicy, BoundaryRule
 from .contract import (
     ContractItem,
     ContractReport,

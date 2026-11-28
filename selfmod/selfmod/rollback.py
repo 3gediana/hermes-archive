@@ -20,9 +20,9 @@ import tempfile
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
-from .backup import BackupError, BackupManager, Snapshot, digest_path
+from .backup import BackupManager, Snapshot, digest_path
 from .boundary import BoundaryPolicy, intrinsic_protected_paths, is_within
 
 

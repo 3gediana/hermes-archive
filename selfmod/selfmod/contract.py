@@ -18,7 +18,6 @@
 from __future__ import annotations
 
 import configparser
-import importlib
 import json
 import os
 import subprocess
@@ -168,7 +167,9 @@ class ContractReport:
         total = len(self.results)
         failed = len(self.failed_required)
         optional_failed = len(self.failed_optional)
-        if self.passed:
+        if total == 0 and self.passed:
+            base = "契约自检为空：0 项（vacuous pass；不等于系统被验证过）"
+        elif self.passed:
             base = f"契约自检通过：{total} 项"
         else:
             base = f"契约自检失败：{failed}/{total} 个必需项失败"
