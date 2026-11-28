@@ -1,0 +1,49 @@
+# nightshift 示例配置
+#
+# driver.py 实际读取的键就是下面 7 个。除 research_root 外都有默认值；
+# 这里全部显式写出，是为了让夜班行为可以被一眼看清、被版本管理。
+#
+# 兼容性提醒：没有安装 PyYAML 时，driver.py 的内置解析器只支持扁平
+# key: value（以及一层嵌套），而且不会剥离行内注释。因此本文件所有
+# 注释都单独成行；请别在键值后面追加“ # 注释”。
+
+# 课题根目录（必填，无默认值）。
+# Driver 会扫描这个目录的一级子目录，凡是含有 workflow.json 的都算课题。
+# 相对路径按“启动 python 时的当前工作目录”解析，不按本配置文件位置解析。
+# 在包根目录 D:\hermes-archive\nightshift 下运行时，./research 指
+# D:\hermes-archive\nightshift\research。
+research_root: ./research
+
+# 单个工作单元的 wall-clock 预算（秒）。
+# 默认值：5400（90 分钟）。
+# 注意：超时不会硬杀工人；参考实现会把进程标记为 timeout-detached，
+# 交接门控随后根据磁盘上的交接单判断到底有没有可验收产物。
+unit_budget_sec: 5400
+
+# 一个夜班的总预算（秒）。
+# 默认值：10800（3 小时）。
+# 到点后主循环退出；已 detach 的工人不会被追杀，状态留给后续 tick 判断。
+shift_budget_sec: 10800
+
+# CLI agent 工人运行时。
+# 默认值：claude。
+# 可选值：claude / codex / hermes / aider。
+# 对应命令模板见 nightshift/workers.py 的 make_worker_cmd()。
+worker_runtime: claude
+
+# 工人 profile。
+# 默认值：空；hermes 模板中空调用时会落到 main。
+# 当前内置模板里只有 hermes 使用这个字段；claude/codex/aider 会忽略它。
+worker_profile: main
+
+# provider 通道探测 URL。
+# 默认值：空（不探测）。
+# 配置后，开班前会先做 HTTP 探测；任何 HTTP 应答（包括 4xx）都算通道通。
+# 留空即禁用。这里故意不写示例 URL，避免夜班默认访问外部服务。
+provider_probe_url:
+
+# 空转熔断阈值。
+# 默认值：3。
+# 每次 tick 找不到 ready 单元都会给 noop 计数加一；达到该次数后，本班直接收工，
+# 不再为了“看起来在工作”而硬烧模型。
+noop_breaker: 3

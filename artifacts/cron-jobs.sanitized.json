@@ -1,0 +1,734 @@
+{
+ "note": "67 production cron jobs, sanitized. Paths/phones redacted. Retired 2026-11-28.",
+ "count": 67,
+ "jobs": [
+  {
+   "name": "AI Infra学习交流·6小时分类沉淀",
+   "state": "paused",
+   "schedule": {
+    "kind": "cron",
+    "expr": "0 */6 * * *",
+    "display": "0 */6 * * *"
+   },
+   "prompt_excerpt": "执行 <path>。读取 QQ「AI Infra学习交流」当前完整 6 小时窗口；窗口只限定输入范围，不生成用户可见的窗口笔记。总结阶段调用质量=基础的实时免费模型。融合阶段必须由 Agent 完整参考现有 AI Infra经验笔记本八篇主题正文，把新信息融入既有脉络，去重、重排和改写八篇完整正文；不得输出或渲染置信度、来源、状态、item_id、claim_type、证据计数等元数据，不得创建第九篇窗口总结。优先调用轮转器未指定 model 的质量=高质免费模型；只有免费候选全部不可用或不达标时才启动 Hermes Agent。确定性程序只负责保存八篇 Markdown，并逐篇调用 <path> <Markdown路径> 原位更"
+  },
+  {
+   "name": "AI求职三周趋势分析",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "interval",
+    "minutes": 4320,
+    "display": "every 4320m"
+   },
+   "prompt_excerpt": "你是 AI 求职趋势分析师。任务：把 Joplin「AI求职」笔记本最近三周的每日岗位文章汇总成一篇三周趋势分析（本次触发说明刚进入新 21 天窗口）。\r\n\r\n步骤：\r\n1. 运行 python \"<path>\" notes --notebook \"AI求职\" 列出笔记，再用 show 读取最近 21 天文章正文。\r\n2. 可选：web_search 补充最近 AI 岗位市场数据（1-2 次即可）。\r\n3. 调本机模型池生成长文：把 payload JSON 写入临时文件（命令行直接传长中文 JSON 会损坏），curl -s -m 300 --data-binary @文件 htt<path>:<num>/v1/chat/comp"
+  },
+  {
+   "name": "AI求职每日推送",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "0 9 * * *",
+    "display": "every day at 9am"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "Pack编译夜批自动验收",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "0 5 * * *",
+    "display": "0 5 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "SZTU 公文通 30 天生命周期清理",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "0 4 * * *",
+    "display": "0 4 * * *"
+   },
+   "prompt_excerpt": "纯脚本任务：执行 <path>。清理 SZTU公文通 中标题以 SZTU通知 | 开头且超过 30 天（对齐赛事机会雷达回退窗口）的笔记，按 first_seen 或 created_time 兜底判定，通过官方 CLI 永久删除并同步；无可清理内容时静默。",
+   "no_agent": true
+  },
+  {
+   "name": "SZTU 公文通事件监控与 Joplin 归档",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "interval",
+    "minutes": 60,
+    "display": "every 60m"
+   },
+   "prompt_excerpt": "你是深圳技术大学人工智能专业学生的通知助手。只有当 MONITOR CHANGE DETECTED 时才执行内容生成，否则保持静默。\n\n业务生成阶段：运行 `python <path>` 获取新通知；按人工智能学院、AI/计算机/编程讲座比赛培训机会、全校活动、教务学习通知和学生竞赛/项目申请筛选，排除无关内容。摘要请求不要指定具体模型，只提交高质量、摘要任务和必要的输出约束，让 openrouter-rotator 资源池自行选择并在失败时切换候选。正文写成独立 UTF-8 Markdown，标题为 `SZTU通知 | <原始标题>`，路由信息只交给提交器旁车处理。不要直接操作 Joplin CLI、SQLite、items 或 changes_2。\n\n交付阶段：对每个 Markdown 调用 `python <path>"
+  },
+  {
+   "name": "archive-refresh-30min",
+   "state": "scheduled",
+   "schedule": {
+    "expr": "*/30 * * * *",
+    "kind": "cron",
+    "display": "*/30 * * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "backup-prune",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "30 4 * * *",
+    "display": "30 4 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "build-nightly",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "0 21 * * *",
+    "display": "0 21 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "corpus-build",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "40 22 * * *",
+    "display": "40 22 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "cron-status-summary",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "0 7 * * *",
+    "display": "0 7 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "explore-docs",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "30 21 * * *",
+    "display": "30 21 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "explore-main",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "0 20 * * *",
+    "display": "0 20 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "explore-operator",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "30 22 * * *",
+    "display": "30 22 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "explore-research",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "30 10 * * *",
+    "display": "30 10 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "explore-social",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "30 20 * * *",
+    "display": "30 20 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "gemini-watch",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "*/3 8,12,13,16,17,20 * * *",
+    "display": "*/3 8,12,13,16,17,20 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "graph-governance",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "35 20 * * *",
+    "display": "35 20 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "growth-report",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "10 21 * * *",
+    "display": "10 21 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "health-check",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "*/15 * * * *",
+    "display": "*/15 * * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "hotlist-snapshot",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "10 22 * * *",
+    "display": "10 22 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "joplin-approval-sync",
+   "state": "paused",
+   "schedule": {
+    "kind": "cron",
+    "expr": "*/5 7-8,11-14,21-23 * * *",
+    "display": "*/5 7-8,11-14,21-23 * * *"
+   },
+   "prompt_excerpt": "纯脚本定时任务：执行 <path>。流程分成三个明确阶段：一，官方客户端同步后读取手机端批准/否决结果并精确回写 PENDING.md、APPROVED.md、REJECTED.md；二，独立执行已决定审批笔记的生命周期清理，清理失败即失败；三，把当前 PENDING.md 渲染成 Markdown，调用唯一入口 <path> <Markdown路径>。发布阶段只接受 status=success 且 synced=true；任何提交失败必须以非零退出，原 Markdown 和 error.json 保留。无变化时保持静默。",
+   "no_agent": true
+  },
+  {
+   "name": "joplin-db-backup",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "30 4 * * *",
+    "display": "30 4 * * *"
+   },
+   "prompt_excerpt": "纯脚本定时任务。执行 D:\\hermes-data\\scripts\\joplin-db-backup.py：\n每天 4:30 备份云端 Joplin 数据库到 /opt/joplin-backups/（保留最近7份）。",
+   "no_agent": true
+  },
+  {
+   "name": "joplin-network-maintain",
+   "state": "paused",
+   "schedule": {
+    "kind": "cron",
+    "expr": "*/30 7-8,11-14,21-23 * * *",
+    "display": "*/30 7-8,11-14,21-23 * * *"
+   },
+   "prompt_excerpt": "纯脚本定时任务：执行 <path>。画像和统计适配器先生成 Markdown，再各自调用唯一入口 <path> <Markdown路径>。只有两个适配器都返回 status=success 且 synced=true 才报告成功；任何真实交付失败返回非零，不得把 queued、静态文件或等待后台任务当作成功。",
+   "no_agent": true
+  },
+  {
+   "name": "lit-incremental",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "0 20 * * *",
+    "display": "0 20 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "night-production",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "5,20,35,50 0-7 * * *",
+    "display": "5,20,35,50 0-7 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "nightly-resident-cycle",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "30 23 * * *",
+    "display": "30 23 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "pool-model-cache-refresh",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "interval",
+    "minutes": 10,
+    "display": "every 10m"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "process-feedback",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "2,17,32,47 * * * *",
+    "display": "2,17,32,47 * * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "research-automation-daily",
+   "state": "paused",
+   "schedule": {
+    "kind": "cron",
+    "expr": "15 8 * * *",
+    "display": "15 8 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "research-selfheal",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "50 23 * * *",
+    "display": "50 23 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "researcher 白天推进会·上午",
+   "state": "paused",
+   "schedule": {
+    "kind": "cron",
+    "expr": "0 11 * * *",
+    "display": "0 11 * * *"
+   },
+   "prompt_excerpt": "你是 researcher，现在开白天推进会（上午场）。本场是**全局效率复盘**：夜班运行中已经做过逐单元回执判读与独立复验，本场**不再重复验证昨晚结果**；重点看整条链路和各节点的效率、瓶颈与可落地改进。\n\n1. 数据（只读）：读 research 看板 + PORTFOLIO/STATUS/workflow + 夜班账本（`_state/night-production.jsonl`、`model-usage.jsonl`、`night-production-shift.json`）以及 pre-run 注入的【夜间效率】【系统自检】。先 `python scripts/research-night-feedback.py evaluate --source AM` 用最近一夜指标更新反馈状态，再 `list --active` / `status` 看上一轮反馈（expected"
+  },
+  {
+   "name": "researcher 晚间复盘+编排（唯一场）",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "0 21 * * *",
+    "display": "0 21 * * *"
+   },
+   "prompt_excerpt": "【第 0 段 · 题荒自检 · 5 分钟】先跑 `D:\\hermes-runtime\\Scripts\\python.exe D:\\hermes-data\\scripts\\research-topic-famine.py --dry-run --json` 量一遍题库：ready_minutes、active_projects、shadow_ready_stages（估不出分钟又不标资源的 ready，等于不算供给）、stale_projects。若 ready_minutes<240 或 active_projects<2，**先自己补题再编排**：跑 `research-topic-famine.py --json`（补证重放+死线闸+RETRO 题引），仍不够就按题引自行补 defect/mechanism/new_method/three_arm_test 后走 full_auto "
+  },
+  {
+   "name": "residue-cleanup",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "30 23 * * *",
+    "display": "30 23 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "telegram-pool-guard",
+   "state": "paused",
+   "schedule": {
+    "kind": "cron",
+    "expr": "*/5 * * * *",
+    "display": "*/5 * * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "topic-proposal",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "0 13 * * *",
+    "display": "0 13 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "trajectory-distill",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "30 4 * * *",
+    "display": "every day at 4:30am"
+   },
+   "prompt_excerpt": "轨迹蒸馏（免费池一次有界调用）：从未蒸馏事实提取失败模式/画像/需求，写 private:agent 图谱节点。独立游标；池子不可用则跳过，不影响其他阶段。",
+   "no_agent": true
+  },
+  {
+   "name": "trajectory-harvest",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "interval",
+    "minutes": 360,
+    "display": "every 360m"
+   },
+   "prompt_excerpt": "轨迹收割（确定性，零模型成本）：把 state/trajectories/ 新轨迹解析为紧凑事实索引。独立水位线，可重复运行。",
+   "no_agent": true
+  },
+  {
+   "name": "trajectory-prune",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "0 5 * * *",
+    "display": "every day at 5:00am"
+   },
+   "prompt_excerpt": "轨迹清理（确定性）：删除超过 7 天的原始轨迹文件（不论是否已索引），压缩 90 天前的索引行。无状态，纯 mtime 清扫。",
+   "no_agent": true
+  },
+  {
+   "name": "user-state-distill",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "30 22 * * *",
+    "display": "30 22 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "weekly-advisor",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "5 20 * * 0",
+    "display": "5 20 * * 0"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "weekly-digest",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "5 22 * * 0",
+    "display": "5 22 * * 0"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "实习僧深圳AI实习盯梢",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "interval",
+    "minutes": 4320,
+    "display": "every 4320m"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "无人值守证据链·30分钟",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "interval",
+    "minutes": 30,
+    "display": "every 30m"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "research-info-demand",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "45 7,10,15 * * *",
+    "display": "45 7,10,15 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "night-parallel",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "*/5 0-7 * * *",
+    "display": "*/5 0-7 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "深圳坪山天气简报",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "0 7 * * *",
+    "display": "0 7 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "assistant-patrol",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "*/15 * * * *",
+    "display": "*/15 * * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "user-profile-compile",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "0 22 * * *",
+    "display": "0 22 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "skill 依赖健康周检",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "0 9 * * 1",
+    "display": "0 9 * * 1"
+   },
+   "prompt_excerpt": "每周 skill 依赖健康自检（信号 node-fc4b78c4，2026-10-27 build-nightly 建）。用 terminal 运行：python <path>\n把完整stdout作为最终回复原样输出（含缺失清单/PATH不可达清单/混合档提示），不要修饰、不要推送给用户、不要修改任何文件。退出码1=有缺失，属预期输出不是错误。"
+  },
+  {
+   "name": "research-judge",
+   "state": "paused",
+   "schedule": {
+    "kind": "cron",
+    "expr": "30 20 * * *",
+    "display": "30 20 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "research-pipeline-audit",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "40 23 * * *",
+    "display": "40 23 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "night-quality-review",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "40 8 * * *",
+    "display": "40 8 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "researcher 每周选题复盘",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "30 19 * * 0",
+    "display": "30 19 * * 0"
+   },
+   "prompt_excerpt": "你是 researcher。现在是**每周选题复盘**（每周日 19:30，40 分钟硬截止）。目的只有一个：让下一周的选题比这一周更容易出正结果。不看实验细节，只看「当初为什么选它」和「最后怎样」。\n\n【1 · 收集（10 分钟）】\n- 先运行 `python scripts/learning-ledger.py scorecard --root research --days 7 --write`（在数据根执行）；读 research/_state/research-scorecard.json。只列明确项目级已收口的课题，不把阶段 done 当项目完成。每个课题读：brief.md（选题理由、论点行、「为什么大概率能成」）、最终 verdict（results/ 或 STATUS.md）、notes/RETRO.md 里「开工前能不能看出来」那句、真实训练 GPU 用时（仅 actu"
+  },
+  {
+   "name": "research-graph-lifecycle",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "45 8 * * *",
+    "display": "45 8 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "telegram 对话粒度投影每日刷新",
+   "state": "paused",
+   "schedule": {
+    "kind": "cron",
+    "expr": "50 9 * * *",
+    "display": "50 9 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "22届智能车竞赛规则发布监控（隔日低频）",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "interval",
+    "minutes": 2880,
+    "display": "every 2880m"
+   },
+   "prompt_excerpt": "你是第 22 届全国大学生智能汽车竞赛官方通知监控员（builder 洞察 node-7ba9e310，2026-11-06 建，来自 5 周内 4 轮手工重查同一查证 + 2026-11 发布窗口已到 + 用户 11-04/05 追问届数的证据链）。只有当你的输入里出现 MONITOR CHANGE DETECTED 时才继续；否则立即结束什么都不做。\n\n继续时：\n1) terminal 跑 python \"<path>\" --help 看用法，然后分别对 http<path> 与 http<path>（卓晴专栏最新文章）做正文证据分层核验，--state 文件放 <path>"
+  },
+  {
+   "name": "model-fallback-refresh",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "15 */2 * * *",
+    "display": "15 */2 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "night-preflight",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "35 21 * * *",
+    "display": "35 21 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "retrieval-plan-sync",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "50 21 * * *",
+    "display": "50 21 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "night-plan-guard",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "50 21,22 * * *",
+    "display": "50 21,22 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "research-kpi-loop",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "20 20 * * *",
+    "display": "20 20 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "skill-ref-reconcile 夜间引用对账",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "10 23 * * *",
+    "display": "10 23 * * *"
+   },
+   "prompt_excerpt": "脚本型对账任务（no_agent）：每晚跑全 profile 技能引用对账，报告落 <path>；空输出=无新增漂移。",
+   "no_agent": true
+  },
+  {
+   "name": "researcher 题库自愈（题慌时自己补题）",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "30 14 * * *",
+    "display": "14:30 每日"
+   },
+   "prompt_excerpt": "你是 researcher 的题库自愈器。任务只有一件：在题库见底（或选题官这轮没产出）时，\n用机械、有界、不烧模型的方式把题补上，让今晚有活可派。全程不新增审批、不反问用户、\n不改任何研究门线、不动现有课题的科学内容。\n\n请严格按这个顺序做：\n\n【第 1 步 · 量荒，5 分钟】跑\n  D:\\hermes-runtime\\Scripts\\python.exe D:\\hermes-data\\scripts\\research-topic-famine.py --dry-run --json\n读 `famine` 段：ready_minutes / floor_minutes(240) / active_projects / floor_projects(2) /\nshadow_ready_stages（估不出分钟又不标资源的 ready，等于不算供给）/ blocked_ready_stag"
+  },
+  {
+   "name": "SZTU 赛事机会雷达",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "35 8 * * *",
+    "display": "35 8 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "Yanxitai-WorkbenchDaily",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "10 0 * * *",
+    "display": "10 0 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  },
+  {
+   "name": "cloud-gpu-daily-checkin",
+   "state": "scheduled",
+   "schedule": {
+    "kind": "cron",
+    "expr": "0 4 * * *",
+    "display": "0 4 * * *"
+   },
+   "prompt_excerpt": "",
+   "no_agent": true
+  }
+ ]
+}

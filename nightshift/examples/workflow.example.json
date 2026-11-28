@@ -1,0 +1,32 @@
+{
+  "stages": {
+    "scout": {
+      "status": "done",
+      "deps": []
+    },
+    "design": {
+      "status": "ready",
+      "deps": [
+        "scout"
+      ]
+    },
+    "execute": {
+      "status": "pending",
+      "deps": [
+        "design"
+      ]
+    },
+    "verify": {
+      "status": "pending",
+      "deps": [
+        "execute"
+      ]
+    },
+    "write": {
+      "status": "blocked",
+      "deps": [
+        "verify"
+      ]
+    }
+  }
+}
