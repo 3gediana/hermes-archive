@@ -296,14 +296,14 @@ root, module_name, attrs_json = sys.argv[1], sys.argv[2], sys.argv[3]
 sys.path.insert(0, root)
 try:
     module = importlib.import_module(module_name)
-    missing = [name for name in json.loads(attrs_json) if not hasattr(module, name)]
-    if missing:
-        print(json.dumps({"ok": False, "error": "missing attributes: " + ",".join(missing)}, ensure_ascii=False))
-        raise SystemExit(3)
-    print(json.dumps({"ok": True, "file": getattr(module, "__file__", "")}, ensure_ascii=False))
 except BaseException as exc:
     print(json.dumps({"ok": False, "error": type(exc).__name__ + ": " + str(exc)}, ensure_ascii=False), file=sys.stderr)
     raise SystemExit(2)
+missing = [name for name in json.loads(attrs_json) if not hasattr(module, name)]
+if missing:
+    print(json.dumps({"ok": False, "error": "missing attributes: " + ",".join(missing)}, ensure_ascii=False))
+    raise SystemExit(3)
+print(json.dumps({"ok": True, "file": getattr(module, "__file__", "")}, ensure_ascii=False))
 '''
     try:
         proc = subprocess.run(

@@ -91,27 +91,33 @@ def run_prune(root: str, *, trajectory_dir: str | None = None,
     index_rows_before = 0
     index_dropped = 0
     malformed_dropped = 0
+    index_write_error = ""
     try:
         with open(index_path, encoding="utf-8") as fh:
             raw_lines = [line for line in fh.read().splitlines() if line.strip()]
-        index_rows_before = len(raw_lines)
-        keep_lines: list[str] = []
-        for line in raw_lines:
-            try:
-                row = json.loads(line)
-            except json.JSONDecodeError:
-                malformed_dropped += 1
-                continue
-            ts = iso_to_timestamp(row.get("ts")) if isinstance(row, dict) else None
-            if ts is not None and ts < index_cutoff:
-                index_dropped += 1
-                continue
-            keep_lines.append(line)
-        index_rows = len(keep_lines)
-        if len(keep_lines) != len(raw_lines) and not dry_run:
-            _atomic_write_lines(index_path, keep_lines)
     except OSError:
         raw_lines = []
+    index_rows_before = len(raw_lines)
+    keep_lines: list[str] = []
+    for line in raw_lines:
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError:
+            malformed_dropped += 1
+            continue
+        ts = iso_to_timestamp(row.get("ts")) if isinstance(row, dict) else None
+        if ts is not None and ts < index_cutoff:
+            index_dropped += 1
+            continue
+        keep_lines.append(line)
+    index_rows = len(keep_lines)
+    if len(keep_lines) != len(raw_lines) and not dry_run:
+        try:
+            _atomic_write_lines(index_path, keep_lines)
+        except OSError as exc:
+            index_write_error = str(exc)[:200]
+            errors.append({"file": os.path.basename(index_path), "error": index_write_error})
+            index_rows = index_rows_before
 
     result = {
         "status": "dry_run" if dry_run else "ok",
@@ -132,6 +138,7 @@ def run_prune(root: str, *, trajectory_dir: str | None = None,
         "index_rows": index_rows,
         "index_dropped": index_dropped,
         "malformed_dropped": malformed_dropped,
+        "index_write_error": index_write_error,
         "errors": errors[:20],
     }
     if errors:

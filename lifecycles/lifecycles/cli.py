@@ -52,6 +52,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_harvest.add_argument("--dry-run", action="store_true", help="只报告会追加什么，不写索引和水位线")
     p_harvest.add_argument("--exclude-profile", action="append", default=[],
                            help="跳过某个 profile；可重复传入")
+    p_harvest.add_argument("--strict", action="store_true",
+                           help="业务错误也返回非零退出码；默认继承生产 cron fail-open 纪律")
 
     p_distill = sub.add_parser("distill", help="蒸馏事实索引，产出失败模式/画像/需求")
     p_distill.add_argument("--root", required=True, help="生命周期工作区根目录")
@@ -61,12 +63,16 @@ def build_parser() -> argparse.ArgumentParser:
                            help=f"单次 prompt 最多纳入多少条有信号事实（默认 {DEFAULT_MAX_FACTS}）")
     p_distill.add_argument("--no-persist-batch", action="store_true",
                            help="不把 distill-batch-latest.json 落盘")
+    p_distill.add_argument("--strict", action="store_true",
+                           help="业务错误也返回非零退出码；默认继承生产 cron fail-open 纪律")
 
     p_prune = sub.add_parser("prune", help="按 TTL 清理原始轨迹并压缩旧索引")
     p_prune.add_argument("--root", required=True, help="生命周期工作区根目录")
     p_prune.add_argument("--raw-ttl-days", type=float, default=7.0, help="原始轨迹保留天数，默认 7")
     p_prune.add_argument("--index-ttl-days", type=float, default=90.0, help="事实索引保留天数，默认 90")
     p_prune.add_argument("--dry-run", action="store_true", help="只报告会删什么，不实际删除或重写索引")
+    p_prune.add_argument("--strict", action="store_true",
+                         help="业务错误也返回非零退出码；默认继承生产 cron fail-open 纪律")
     return parser
 
 
@@ -105,7 +111,9 @@ def main(argv: list[str] | None = None) -> int:
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))
     if result.get("status") in {"ok", "dry_run", "pending", "skipped"}:
         return 0
-    return 1
+    # 生产原版为 cron 噪声纪律 fail-open：业务错误只写 JSON，不用退出码
+    # 打断其他独立任务。调用方显式加 --strict 时才把错误变成非零退出。
+    return 1 if getattr(args, "strict", False) else 0
 
 
 if __name__ == "__main__":  # pragma: no cover - 手工调试入口

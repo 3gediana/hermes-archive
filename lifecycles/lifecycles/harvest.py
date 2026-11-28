@@ -420,6 +420,11 @@ def parse_trajectory_file(path: str) -> list[dict]:
             return _parse_markdown_file(path, fname, profile, run_id)
     except (OSError, UnicodeDecodeError):
         return []
+    except Exception:
+        # 收割是生命周期里必须最钝、最稳的一段：一个结构怪异的文件只能进入
+        # 重试/错误集合，不能把整次扫描炸掉。真正的解析 bug 仍会通过
+        # `no_parseable_facts` 持续可见，而不是静默成功。
+        return []
     return []
 
 

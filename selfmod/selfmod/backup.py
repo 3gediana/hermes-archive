@@ -157,7 +157,10 @@ class BackupManager:
         if backup_root is None:
             self.backup_root = self.root / "_selfmod_backups"
         else:
-            self.backup_root = Path(backup_root).expanduser().resolve(strict=False)
+            backup_candidate = Path(backup_root).expanduser()
+            if not backup_candidate.is_absolute():
+                backup_candidate = self.root / backup_candidate
+            self.backup_root = backup_candidate.resolve(strict=False)
         if int(keep) < 1:
             raise BackupError("keep 必须 >= 1；不允许建立‘不留后路’的备份器")
         self.keep = int(keep)
@@ -183,11 +186,19 @@ class BackupManager:
         if not candidate.is_absolute():
             candidate = self.root / candidate
         logical = Path(os.path.abspath(os.fspath(candidate)))
-        resolved = logical.resolve(strict=False)
         if not is_within(logical, self.root):
             raise BackupError(f"快照目标越界（逻辑路径不在 root 内）: {logical}")
-        if not is_within(resolved, self.root):
-            raise BackupError(f"快照目标越界（符号链接解析后逃出 root）: {logical}")
+        if os.path.islink(logical):
+            # 最后一级符号链接本身是可以快照的状态（我们只记录 link target，不跟随
+            # 它复制内容）。但父目录不能借链接逃出 root，否则“读链接文字”这个动作
+            # 本身已经站在了外面。
+            parent_resolved = logical.parent.resolve(strict=False)
+            if not is_within(parent_resolved, self.root):
+                raise BackupError(f"快照目标父目录经符号链接解析后逃出 root: {logical.parent}")
+        else:
+            resolved = logical.resolve(strict=False)
+            if not is_within(resolved, self.root):
+                raise BackupError(f"快照目标越界（符号链接解析后逃出 root）: {logical}")
         rel = os.path.relpath(os.fspath(logical), os.fspath(self.root)).replace(os.sep, "/")
         if rel == ".":
             rel = ""
@@ -254,7 +265,9 @@ class BackupManager:
         for target in targets:
             self._reject_if_backup_inside_target(target, self.backup_root)
 
-        snapshot_id = datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:8]
+        # 同一秒内可能发生多次自动备份（修改快照 + 回滚前安全快照）。id 必须
+        # 单调到微秒，不能靠 uuid 尾巴碰巧排序——保留 N 代按名字淘汰时，顺序就是生死。
+        snapshot_id = datetime.now().strftime("%Y%m%d-%H%M%S-%f") + "-" + uuid.uuid4().hex[:8]
         final_dir = self._snapshot_dir(snapshot_id)
         staging_dir = self.backup_root / (".staging-" + snapshot_id)
         if staging_dir.exists():
@@ -355,16 +368,20 @@ class BackupManager:
         return output
 
     def prune(self, *, exclude: set[str] | None = None) -> list[str]:
-        """保留最新 N 代，返回被删除的 snapshot_id 列表。"""
+        """保留最新 N 代可淘汰快照，返回被删除的 snapshot_id 列表。
+
+        ``exclude`` 是临时 pin：正在被恢复的一代、刚创建的一代不能因为
+        “保留代数”而在操作半途被自己删掉。pin 不计入 N；下一次无 pin 的
+        快照到来时，老代仍会按正常顺序淘汰。
+        """
         exclude = set(exclude or set())
-        snapshots = self.list_snapshots()
+        snapshots = self.list_snapshots()  # id 前缀按时间单调，列表即旧 -> 新
         deletable = [snap for snap in snapshots if snap.snapshot_id not in exclude]
         excess = max(0, len(deletable) - self.keep)
         if excess <= 0:
             return []
-        doomed = deletable[:excess]
         removed: list[str] = []
-        for snap in doomed:
+        for snap in deletable[:excess]:
             shutil.rmtree(snap.path, ignore_errors=True)
             removed.append(snap.snapshot_id)
         return removed

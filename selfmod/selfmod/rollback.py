@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from .backup import BackupError, BackupManager, Snapshot, digest_path
-from .boundary import BoundaryPolicy, is_within
+from .boundary import BoundaryPolicy, intrinsic_protected_paths, is_within
 
 
 class RollbackError(RuntimeError):
@@ -147,19 +147,22 @@ class RollbackManager:
         return target, rel
 
     def _check_protected(self, target: Path) -> None:
-        if self.boundary is None:
-            return
-        hit = self.boundary.is_protected(target)
-        if hit is not None:
-            raise RollbackError(f"回滚目标位于安全机制保护区，拒绝覆盖: {target}（{hit}）")
-        # 如果当前位置已经是指向保护区的符号链接，也不借回滚之名跟随写入。
+        # 即使调用方没有传 boundary，包自身和备份库也永远不可被“回滚”覆盖。
+        # 防自毁不是策略默认值，而是不可授权关闭的底层不变量。
+        protected_zones = [*intrinsic_protected_paths(), self.backup_root]
+        if self.boundary is not None:
+            protected_zones.extend(self.boundary.protected_paths)
+        candidates = [target]
         try:
-            resolved = target.resolve(strict=False)
+            candidates.append(target.resolve(strict=False))
         except OSError:
-            return
-        hit = self.boundary.is_protected(resolved)
-        if hit is not None:
-            raise RollbackError(f"回滚目标解析后位于安全机制保护区，拒绝覆盖: {target}（{hit}）")
+            pass
+        for candidate in candidates:
+            for protected in protected_zones:
+                if is_within(candidate, protected):
+                    raise RollbackError(
+                        f"回滚目标位于安全机制保护区，拒绝覆盖: {candidate}（{protected}）"
+                    )
 
     def _prevalidate_snapshot(self, snapshot: Snapshot) -> list[tuple[dict[str, Any], Path, str]]:
         entries = snapshot.manifest.get("entries")
@@ -196,6 +199,14 @@ class RollbackManager:
             else:
                 raise RollbackError(f"快照 entry kind 不支持: {kind!r}")
             prepared.append((entry, target, rel))
+
+        # BackupManager 在建快照时已经拒绝嵌套目标；这里再查一次，是为了防止
+        # 手工篡改 manifest 后借恢复顺序制造歧义。
+        ordered = sorted((os.path.normcase(os.fspath(target)) for _e, target, _r in prepared), key=len)
+        for index, first in enumerate(ordered):
+            for second in ordered[index + 1:]:
+                if first != second and (is_within(second, first) or is_within(first, second)):
+                    raise RollbackError(f"快照目标互相嵌套，拒绝恢复: {first} <-> {second}")
         return prepared
 
     # ------------------------------------------------------------------
@@ -204,12 +215,20 @@ class RollbackManager:
     @staticmethod
     def _restore_file(payload: Path, target: Path) -> None:
         target.parent.mkdir(parents=True, exist_ok=True)
-        remove_path(target)
         fd, tmp_name = tempfile.mkstemp(prefix=target.name + ".restore-", dir=str(target.parent))
         os.close(fd)
         try:
+            # 先把 payload 完整复制到同目录临时文件，再替换目标。目标若是不相容
+            # 的目录才提前移除；普通文件/符号链接由 os.replace 原子顶替。
+            if os.path.lexists(target) and not os.path.islink(target) and target.is_dir():
+                remove_path(target)
             shutil.copy2(payload, tmp_name)
-            os.replace(tmp_name, target)
+            try:
+                os.replace(tmp_name, target)
+            except PermissionError:
+                if os.path.lexists(target) and not os.path.isdir(target):
+                    os.chmod(target, stat.S_IWRITE | stat.S_IREAD)
+                os.replace(tmp_name, target)
         finally:
             try:
                 if os.path.exists(tmp_name):
@@ -259,7 +278,13 @@ class RollbackManager:
         if os.path.lexists(old):
             remove_path(old)
 
-    def _restore_entry(self, entry: dict[str, Any], target: Path, rel: str) -> RollbackEntryResult:
+    def _restore_entry(
+        self,
+        snapshot: Snapshot,
+        entry: dict[str, Any],
+        target: Path,
+        rel: str,
+    ) -> RollbackEntryResult:
         kind = str(entry.get("kind") or "missing")
         try:
             if not bool(entry.get("existed")):
@@ -268,7 +293,7 @@ class RollbackManager:
                     raise RollbackError("删除后目标仍存在")
                 return RollbackEntryResult(rel, True, "removed-new-file", "目标原来不存在，已删除修改后新建物")
 
-            payload = _payload_path(self._current_snapshot, entry)  # type: ignore[attr-defined]
+            payload = _payload_path(snapshot, entry)
             if kind == "file":
                 self._restore_file(payload, target)
             elif kind == "dir":
@@ -318,18 +343,9 @@ class RollbackManager:
                 # 就继续住在着火的房子里。警告留下，恢复继续。
                 warnings.append(f"回滚前现状备份失败，仍继续恢复: {exc}")
 
-        # _restore_entry 通过当前快照定位 payload；用实例字段而不把它藏进 entry，
-        # 避免污染返回给调用方的审计形状。
-        self._current_snapshot = snapshot  # type: ignore[attr-defined]
         results: list[RollbackEntryResult] = []
-        try:
-            for entry, target, rel in prepared:
-                results.append(self._restore_entry(entry, target, rel))
-        finally:
-            try:
-                delattr(self, "_current_snapshot")
-            except AttributeError:
-                pass
+        for entry, target, rel in prepared:
+            results.append(self._restore_entry(snapshot, entry, target, rel))
 
         errors.extend(entry.detail for entry in results if not entry.ok)
         ok = bool(results) and all(entry.ok for entry in results)

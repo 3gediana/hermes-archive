@@ -146,7 +146,8 @@ class SafeModification:
         file_suites = [load_contract_file(path, self.root) for path in _as_list(contract_files)]
         self.contract_suite = merge_suites(self.root, [base_suite, *file_suites], name="baseline")
 
-        explicit_protected = [Path(path).expanduser().resolve(strict=False) for path in protected_paths]
+        # protected_paths 允许 root 相对写法；是否落到 root 下由 BoundaryPolicy 统一解释。
+        explicit_protected = [Path(path).expanduser() for path in protected_paths]
         contract_paths = [Path(path) for path in self.contract_suite.definition_paths]
         inherited_rules: Iterable[BoundaryRule | Mapping[str, Any]]
         inherited_protected: list[Path] = []
@@ -216,21 +217,50 @@ class SafeModification:
     # ------------------------------------------------------------------
     # 内置语法契约：生产版 _post_check 的可组合化
     # ------------------------------------------------------------------
-    def _intrinsic_contract_items(self, targets: list[Path]) -> list[ContractItem]:
+    def _intrinsic_contract_items(
+        self,
+        targets: list[Path],
+        existing_items: Iterable[ContractItem] = (),
+    ) -> list[ContractItem]:
+        # 若调用方已经显式声明“config.json 必须可解析”，内置检查不再重复跑一遍。
+        # 审计输出里一条事实只应出现一次。
+        existing_keys: set[tuple[str, str]] = set()
+        for item in existing_items:
+            if item.kind not in {"python_compile", "config_parse"} or item.target is None:
+                continue
+            try:
+                candidate = Path(os.fspath(item.target)).expanduser()
+                if not candidate.is_absolute():
+                    candidate = self.root / candidate
+                key = os.path.normcase(os.fspath(candidate.resolve(strict=False)))
+                existing_keys.add((item.kind, key))
+            except (OSError, TypeError):
+                continue
+
         items: list[ContractItem] = []
+
+        def add(item: ContractItem) -> None:
+            try:
+                key = os.path.normcase(os.fspath(Path(item.target).resolve(strict=False)))
+            except (OSError, TypeError):
+                key = os.fspath(item.target)
+            if (item.kind, key) not in existing_keys:
+                items.append(item)
+                existing_keys.add((item.kind, key))
+
         for target in targets:
             if not os.path.lexists(target) or os.path.islink(target) or not target.is_file():
                 continue
             rel = os.path.relpath(os.fspath(target), os.fspath(self.root)).replace(os.sep, "/")
             suffix = target.suffix.lower()
             if suffix == ".py":
-                items.append(ContractItem.python_compile(f"内置:Python语法:{rel}", target))
+                add(ContractItem.python_compile(f"内置:Python语法:{rel}", target))
             elif suffix == ".json":
-                items.append(ContractItem.config_parse(f"内置:JSON可解析:{rel}", target, format="json"))
+                add(ContractItem.config_parse(f"内置:JSON可解析:{rel}", target, format="json"))
             elif suffix == ".toml":
-                items.append(ContractItem.config_parse(f"内置:TOML可解析:{rel}", target, format="toml"))
+                add(ContractItem.config_parse(f"内置:TOML可解析:{rel}", target, format="toml"))
             elif suffix in {".ini", ".cfg"}:
-                items.append(ContractItem.config_parse(f"内置:INI可解析:{rel}", target, format="ini"))
+                add(ContractItem.config_parse(f"内置:INI可解析:{rel}", target, format="ini"))
             # YAML 不在标准库内。这里不假装能解析；调用方若改 YAML，应显式注册
             # config_parse(..., format='yaml') 或自定义契约。
         return items
@@ -354,7 +384,7 @@ class SafeModification:
             self._record_result(snapshot, report)
             return report
 
-        intrinsic = self._intrinsic_contract_items(logical_targets)
+        intrinsic = self._intrinsic_contract_items(logical_targets, effective_suite.items)
         contract_report = effective_suite.run(extra_items=intrinsic)
         contract_dict = contract_report.to_dict()
         if not contract_report.passed:

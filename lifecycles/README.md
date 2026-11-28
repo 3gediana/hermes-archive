@@ -99,8 +99,9 @@ python -m lifecycles distill --root .\my-workspace --max-facts 60
 python -m lifecycles prune --root .\my-workspace --raw-ttl-days 7 --index-ttl-days 90 --dry-run
 ```
 
-CLI 退出码：`0` = `ok/skipped/pending/dry_run`；`1` = 分段业务错误；
-`2` = CLI 边界捕获到的内部异常。
+CLI 退出码继承生产 cron 的 fail-open 纪律：`ok/skipped/pending/dry_run` 和分段业务错误
+默认都返回 `0`，错误细节只在 JSON 输出里表达，避免一个独立任务的失败用退出码挡住其他任务。
+在子命令后加 `--strict` 时，业务错误返回 `1`；CLI 边界捕获到的内部异常返回 `2`。
 
 ---
 
@@ -231,8 +232,11 @@ completed: false
   "fact_count": 5,
   "signal_count": 5,
   "selected_count": 5,
+  "dropped_by_count": 0,
+  "dropped_by_chars": 0,
   "dropped_by_bound": 0,
   "max_facts": 60,
+  "max_fact_chars": 14000,
   "fact_ids": ["..."],
   "facts": [{"file":"...","profile":"...","tool_counts":{},"failures":[]}],
   "prompt": "……完整 prompt……",
@@ -387,8 +391,10 @@ mtime 可能因备份恢复、文件拷贝、时钟错误而变化；prune 不�
 ### 5. 单次蒸馏有硬上界
 
 默认最多取 60 条有信号事实，prompt 中事实 JSON 最多 14000 字符。
-如果一次积压几百条，最老的超出部分可能永远不会进入蒸馏。这是生产原版的取舍：
-宁可丢掉部分历史，也不让无人值守任务产生无界 prompt 和无界费用。
+字符预算按**完整事实行**应用：宁可少放几行，也不把半截 JSON 喂给模型，
+更不会把模型没看到的 fact_id 写进水位线。 backlog 会在多次运行中逐步追上；
+但如果新事实持续洪水式涌入，最老的事实可能长期饥饿。这是有意取舍：
+不让无人值守任务产生无界 prompt 和无界费用。
 
 ### 6. 密钥擦除只是 best-effort
 

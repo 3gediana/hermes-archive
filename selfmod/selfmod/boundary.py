@@ -201,7 +201,10 @@ class BoundaryPolicy:
         for item in intrinsic_protected_paths():
             protected.append(Path(item).expanduser().resolve(strict=False))
         for item in protected_paths:
-            protected.append(Path(item).expanduser().resolve(strict=False))
+            candidate = Path(item).expanduser()
+            if not candidate.is_absolute():
+                candidate = self.root / candidate
+            protected.append(candidate.resolve(strict=False))
         # 去重但保持顺序；审计报告里稳定的顺序比集合语义更重要。
         seen: set[str] = set()
         unique: list[Path] = []
